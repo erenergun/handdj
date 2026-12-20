@@ -164,6 +164,23 @@ svg{display:block}
 #rot{z-index:60;flex-direction:column;gap:14px;background:#07080a;font:600 18px/1.3 var(--f);text-align:center;display:none}
 #rot svg{width:64px;height:64px}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+#band{display:none}
+#stage.tall{grid-template-columns:minmax(0,1fr) 220px minmax(0,1fr);grid-template-rows:30px minmax(0,1fr) 312px}
+#stage.tall #band{display:grid;grid-column:1/-1;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:5px;padding:5px;background:var(--pn);border:1px solid var(--ln);border-radius:7px}
+#band .wz{border-left:3px solid var(--c)}
+#band .wz::after{content:attr(data-d);position:absolute;left:7px;top:5px;font:700 15px/1 var(--f);color:var(--c);pointer-events:none}
+#stage.tall .deck{grid-template-rows:34px 40px minmax(0,1fr)}
+#stage.tall .ct{grid-template-columns:48px minmax(0,1fr)}#stage.tall #deckB .ct{grid-template-columns:minmax(0,1fr) 48px}
+#stage.tall .rt{grid-template-rows:76px minmax(0,1fr)}
+#stage.tall .tr{grid-template-columns:86px 86px minmax(0,1fr)}#stage.tall #deckB .tr{grid-template-columns:minmax(0,1fr) 86px 86px}
+#stage.tall .big{font-size:20px}#stage.tall .big svg{width:28px;height:28px}
+#stage.tall .fx .kn{--ks:50px}
+[data-ctl].lsel{outline:2px dashed var(--amb)!important;outline-offset:1px}
+body.learning [data-ctl].lmap{outline:1px solid var(--grn);outline-offset:1px}
+#learn{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:45;display:none;align-items:center;gap:12px;padding:8px 10px 8px 14px;background:#1d1a12;border:1px solid var(--amb);border-radius:10px;font:500 13px/1.3 system-ui,sans-serif;max-width:92vw}
+#learn.show{display:flex}#learn b{color:var(--amb)}
+#learn button{height:30px;padding:0 14px;font:700 13px/1 var(--f);flex:none}
+#midib.on{color:var(--grn);border-color:#2a6b45}
 #toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;background:#000e;border:1px solid var(--ln);padding:8px 14px;border-radius:8px;font:500 13px/1.3 system-ui,sans-serif;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
 #toast.show{opacity:1}
 </style>
@@ -177,9 +194,11 @@ svg{display:block}
     <div class="mm"><span>MASTER</span><div class="bar" id="mL"><i></i></div><div class="bar" id="mR"><i></i></div><div id="clip" style="grid-column:3;grid-row:1/3"></div></div>
     <div class="sp"></div>
     <button class="tb" id="mode">ÇIKIŞ: <b>STEREO</b></button>
+    <button class="tb" id="midib">MIDI</button>
     <button class="tb" id="help">YARDIM</button>
     <button class="tb" id="fs" aria-label="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   </header>
+  <div id="band"></div>
   <section class="deck" id="deckA"></section>
   <section id="mixer">
     <div class="sk" id="skA" style="--c:var(--A)"></div>
@@ -249,7 +268,30 @@ svg{display:block}
   <p class="note">Telefon aynı anda tek bir ses çıkışı kullanır. Bluetooth kulaklık bağlıyken tüm ses ona gider; hoparlöre ayrı yayın için SPLIT modu ve sol/sağı ayıran bölücü kablo gerekir.</p>
   <h3>İpuçları</h3>
   <p>iPhone'da ses gelmezse sessiz mod anahtarını kapat. Ekran kilitlenirse tarayıcı sesi durdurabilir; HandDJ açıkken ekranı açık tutmaya çalışır. Tam ekran düğmesi Android'de adres çubuğunu gizler.</p>
+  <h3>Bilgisayarda</h3>
+  <p>Geniş ekranda iki dalga formu üstte alt alta durur; vuruşları gözle hizalamak kolaylaşır. Potlar ve faderlar fare tekerleğiyle de döner. Şarkıyı dosya gezgininden deckin üstüne sürükleyip bırakabilirsin.</p>
+  <ul>
+    <li>Deck A: <b>Q</b> CUE, <b>W</b> PLAY, <b>E</b> SYNC, <b>R</b> LOOP, <b>A / S</b> yavaşlat / hızlandır, <b>1</b> kulaklık CUE.</li>
+    <li>Deck B: <b>U</b> CUE, <b>I</b> PLAY, <b>O</b> SYNC, <b>P</b> LOOP, <b>J / K</b> yavaşlat / hızlandır, <b>2</b> kulaklık CUE.</li>
+    <li><b>← →</b> crossfader, <b>Boşluk</b> AUTO FADE.</li>
+  </ul>
+  <h3>MIDI controller</h3>
+  <p>Üstteki <b>MIDI</b> düğmesinden controller'ı bağla, sonra <b>ÖĞRET</b> ile eşle: ekranda bir kontrole dokun, controller'da karşılığını oynat. Jog için ekrandaki üst dalga formuna dokunup tekeri çevir. Eşleşmeler bu tarayıcıda kalır.</p>
 </div></div>
+
+<div class="ov" id="midi"><div class="pnl">
+  <button class="x" data-close>✕</button>
+  <h2>MIDI controller</h2>
+  <p id="mst"></p>
+  <div class="md">
+    <button id="mconn"><b>BAĞLAN</b><span>USB ile bağlı controller'ı etkinleştir. Tarayıcı ilk seferde MIDI izni ister.</span></button>
+    <button id="mlearn"><b>ÖĞRET</b><span>Ekranda bir kontrole dokun, sonra controller'da karşılığını oynat. Her kontrol için tekrarla. Eşleşmeler bu tarayıcıda saklanır.</span></button>
+    <button id="mclear"><b>SİL</b><span>Tüm MIDI eşleşmelerini sil.</span></button>
+  </div>
+  <p class="note">MIDI bilgisayarda Chrome ve Edge'de, Android'de Chrome'da (USB OTG adaptörüyle) çalışır. iPhone'daki Safari desteklemez. Jog tekerinin üstü ve kenarı ayrı mesaj gönderiyorsa ikisini de öğret.</p>
+</div></div>
+
+<div id="learn"><span id="lmsg"></span><button id="ldone">BİTTİ</button></div>
 
 <div id="toast"></div>
 
@@ -281,7 +323,7 @@ function deckHTML(id){
     <div class="info"><div class="ti">Boş deck</div><div class="sub"><span class="dl">${id}</span><span class="tm">--:--</span><span class="el"></span><span class="tpv">+0.0%</span></div></div>
     <div class="bpm"><b>---</b><span>BPM</span></div>
   </div>
-  <div class="wz"><canvas></canvas><div class="em"><span>LOAD ile şarkı seç</span><button class="demo">DEMO</button></div><div class="busy">Yükleniyor…</div></div>
+  <div class="wz" style="--c:var(--${id})" data-d="${id}"><canvas></canvas><div class="em"><span>LOAD ile şarkı seç</span><button class="demo">DEMO</button></div><div class="busy">Yükleniyor…</div></div>
   <div class="wo"><canvas></canvas></div>
   <div class="ct">
     <div class="tp"><span>TEMPO</span><div class="fd tf cm"><div class="ft"></div><div class="fc"></div></div><button class="rg">±8%</button></div>
@@ -328,6 +370,7 @@ class Knob{
     el.addEventListener('pointermove',e=>{ if(e.pointerId!==id) return; this.set(sv+((sy-e.clientY)+(e.clientX-sx)*0.6)/170,true); this.show(); });
     const up=e=>{ if(e.pointerId!==id) return; id=null; el.classList.remove('on'); clearTimeout(this.tt); this.tt=setTimeout(()=>{this.lb.textContent=this.name},800); };
     el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
+    el.addEventListener('wheel',e=>{e.preventDefault();this.set(this.v-Math.sign(e.deltaY)*0.025,true);this.show();clearTimeout(this.tt);this.tt=setTimeout(()=>{this.lb.textContent=this.name},800)},{passive:false});
     this.render();
   }
   set(v,emit){ v=clamp(v,0,1); if(this.bi&&Math.abs(v-0.5)<0.025) v=0.5; this.v=v; this.render(); if(emit) this.onChange(v); }
@@ -358,6 +401,7 @@ class Fader{
     el.addEventListener('pointermove',e=>{ if(e.pointerId!==id) return; this.set(at(e).f-grab,true); });
     const up=e=>{ if(e.pointerId!==id) return; id=null; el.classList.remove('on'); };
     el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
+    el.addEventListener('wheel',e=>{e.preventDefault();this.onGrab();this.set(this.v+(this.h?1:-1)*Math.sign(e.deltaY||e.deltaX)*0.03,true)},{passive:false});
     this.render();
   }
   set(v,emit){ v=clamp(v,0,1); if(this.det&&Math.abs(v-0.5)<0.018) v=0.5; this.v=v; this.render(); if(emit) this.onChange(v); }
@@ -366,7 +410,10 @@ class Fader{
     else{const L=this.el.offsetHeight-this.cap.offsetHeight;this.cap.style.transform=`translateY(${((1-this.v)*L).toFixed(1)}px)`}
   }
 }
-function press(el,down,up){
+const CTL={},KG={};
+function reg(id,el,o){CTL[id]=Object.assign({el},o);el.dataset.ctl=id;return CTL[id]}
+function press(el,down,up,cid){
+  if(cid) reg(cid,el,{down:down||(()=>{}),up:up||null});
   let id=null;
   el.addEventListener('pointerdown',e=>{ e.preventDefault(); if(id!==null) return; id=e.pointerId; try{el.setPointerCapture(id)}catch(_){} el.classList.add('dn'); if(down) down(e); });
   const u=e=>{ if(e.pointerId!==id) return; id=null; el.classList.remove('dn'); if(up) up(e); };
@@ -542,7 +589,7 @@ class Deck{
     this.buf=null; this.an_=null; this.playing=false; this.off=0; this.anc=0; this.rate=1; this.tempo=0; this.range=0.08; this.bend=1;
     this.cuePt=0; this.prev=false; this.latch=false; this.sync=false; this.pfl=false;
     this.loop=false; this.lsz=4; this.lA=0; this.lB=0; this.bpm=0; this.grid=0; this.ediv=0.5; this.ag=1;
-    this.src=null; this.sg=null; this.lv=0; this.jog=false; this.jogT=0; this.txt=0;
+    this.src=null; this.sg=null; this.lv=0; this.zs=6; this.mj=0; this.mjT=0; this.jog=false; this.jogT=0; this.txt=0;
     this.p={gain:0.5,hi:0.5,mid:0.5,low:0.5,filter:0.5,echo:0,rev:0,flg:0,fader:0.85};
     this.bind();
   }
@@ -735,6 +782,10 @@ class Deck{
     }
     this.uiLoop();
   }
+  jogMidi(d){
+    if(!this.buf) return;
+    if(this.playing) this.mj+=d; else this.off=clamp(this.off+d*0.012,0,this.dur()-0.001);
+  }
   /* loading */
   async loadFile(file){
     if(!this.canLoad()) return;
@@ -771,38 +822,41 @@ class Deck{
   busy(m){ this.$busy.textContent=m||''; this.$busy.classList.toggle('show',!!m); }
   /* UI wiring */
   bind(){
-    const el=this.el,q=s=>el.querySelector(s),sk=$('#sk'+this.id);
+    const el=this.el,q=s=>el.querySelector(s),sk=$('#sk'+this.id),I=this.id+'.';
     this.$ti=q('.ti'); this.$tm=q('.tm'); this.$el=q('.el'); this.$tpv=q('.tpv'); this.$bpm=q('.bpm b'); this.$em=q('.em'); this.$busy=q('.busy');
     this.$cue=q('.cue'); this.$play=q('.play'); this.$sync=q('.sync'); this.$loop=q('.loop'); this.$ls=q('.ls'); this.$rg=q('.rg'); this.$pfl=sk.querySelector('.pfl');
     this.$mt=$('#sf'+this.id+' .mt i');
     this.cz=q('.wz canvas'); this.xz=this.cz.getContext('2d'); this.co=q('.wo canvas'); this.xo=this.co.getContext('2d');
     q('.ld').addEventListener('click',()=>{ if(!ctx) return; S.load=this; const f=$('#file'); f.value=''; f.click(); });
     q('.demo').addEventListener('click',()=>this.loadDemo());
-    press(this.$cue,()=>this.cueDown(),()=>this.cueUp());
-    press(this.$play,()=>this.playPress());
-    press(this.$sync,()=>this.syncPress());
-    press(this.$loop,()=>this.loopPress());
-    press(this.$ls,()=>this.loopSize());
-    $$('.nd',el).forEach(b=>{const d=+b.dataset.d;press(b,()=>{if(!this.buf)return;if(this.playing){this.bend=d>0?1.04:0.96;this.applyRate()}else this.seek(this.off+d*0.02)},()=>{if(this.bend!==1){this.bend=1;this.applyRate()}})});
-    press(this.$rg,()=>{const r=[0.08,0.16,0.5];this.range=r[(r.indexOf(this.range)+1)%3];if(Math.abs(this.tempo)>this.range)this.setTempo(this.tempo,false);this.tf.set(0.5+this.tempo/(2*this.range),false);this.uiRange()});
+    press(this.$cue,()=>this.cueDown(),()=>this.cueUp(),I+'cue');
+    press(this.$play,()=>this.playPress(),null,I+'play');
+    press(this.$sync,()=>this.syncPress(),null,I+'sync');
+    press(this.$loop,()=>this.loopPress(),null,I+'loop');
+    press(this.$ls,()=>this.loopSize(),null,I+'lsz');
+    $$('.nd',el).forEach(b=>{const d=+b.dataset.d;press(b,()=>{if(!this.buf)return;if(this.playing){this.bend=d>0?1.04:0.96;this.applyRate()}else this.seek(this.off+d*0.02)},()=>{if(this.bend!==1){this.bend=1;this.applyRate()}},I+(d>0?'nd+':'nd-'))});
+    press(this.$rg,()=>{const r=[0.08,0.16,0.5];this.range=r[(r.indexOf(this.range)+1)%3];if(Math.abs(this.tempo)>this.range)this.setTempo(this.tempo,false);this.tf.set(0.5+this.tempo/(2*this.range),false);this.uiRange()},null,I+'range');
     press(this.$pfl,()=>{this.pfl=!this.pfl;if(this.pf)this.sp(this.pf.gain,this.pfl?1:0,0.01);this.$pfl.classList.toggle('on',this.pfl);updatePhones();
-      if(this.pfl&&S.mode==='stereo'&&!S.pflHint){S.pflHint=true;toast('Kulaklıkta ayrı duymak için üstten ÇIKIŞ → SPLIT ya da KULAKLIK seç',4200)}});
+      if(this.pfl&&S.mode==='stereo'&&!S.pflHint){S.pflHint=true;toast('Kulaklıkta ayrı duymak için üstten ÇIKIŞ → SPLIT ya da KULAKLIK seç',4200)}},null,I+'pfl');
     const ed=q('.ediv'),E2=[[0.25,'1/4'],[0.5,'1/2'],[0.75,'3/4'],[1,'1']];
-    press(ed,()=>{const i=(E2.findIndex(x=>x[0]===this.ediv)+1)%E2.length;this.ediv=E2[i][0];ed.textContent=E2[i][1];this.echoTime()});
+    press(ed,()=>{const i=(E2.findIndex(x=>x[0]===this.ediv)+1)%E2.length;this.ediv=E2[i][0];ed.textContent=E2[i][1];this.echoTime()},null,I+'beat');
     this.tf=new Fader(q('.tf'),{v:0.5,def:0.5,det:true,onChange:v=>this.setTempo((v-0.5)*2*this.range,true)});
+    reg(I+'tempo',this.tf.el,{abs:v=>this.tf.set(v,true)});
     this.fader=new Fader($('#sf'+this.id+' .fd'),{v:this.p.fader,def:0.85,onChange:v=>this.setP('fader',v)});
+    reg(I+'fader',this.fader.el,{abs:v=>this.fader.set(v,true)});
     const fx={
       gain:{bi:true,fmt:v=>fmtDb((v-0.5)*24)}, hi:{bi:true,fmt:v=>fmtDb(eqDb((v-0.5)*2))}, mid:{bi:true,fmt:v=>fmtDb(eqDb((v-0.5)*2))}, low:{bi:true,fmt:v=>fmtDb(eqDb((v-0.5)*2))},
       filter:{bi:true,fmt:v=>{const b=(v-0.5)*2,a=Math.abs(b);if(a<0.04)return'OFF';const f=b<0?20000*Math.pow(160/20000,(a-0.04)/0.96):20*Math.pow(7000/20,(a-0.04)/0.96);return(b<0?'LPF ':'HPF ')+(f>=1000?(f/1000).toFixed(1)+'k':Math.round(f))}},
       echo:{v:0,def:0,fmt:pct}, rev:{v:0,def:0,fmt:pct}, flg:{v:0,def:0,fmt:pct}
     };
     const all=[...$$('.kn',el),...$$('.kn',sk)];
-    for(const k of all){const key=k.dataset.k,o=fx[key];new Knob(k,Object.assign({v:0.5,def:0.5},o,{onChange:v=>this.setP(key,v)}))}
+    for(const k of all){const key=k.dataset.k,o=fx[key],kn=new Knob(k,Object.assign({v:0.5,def:0.5},o,{onChange:v=>this.setP(key,v)}));reg(I+key,k,{abs:v=>kn.set(v,true)})}
     // zoom waveform: jog / scrub
     const wz=q('.wz'); let jid=null;
+    this.$wz=wz; this.$wo=q('.wo'); reg(I+'jog',wz,{jog:d=>this.jogMidi(d)});
     wz.addEventListener('pointerdown',e=>{ if(!this.buf||e.target.closest('button')) return; e.preventDefault(); jid=e.pointerId; try{wz.setPointerCapture(jid)}catch(_){} this.jx=e.clientX; this.jt=performance.now(); this.jog=true; this.zw=wz.getBoundingClientRect().width; });
     wz.addEventListener('pointermove',e=>{ if(e.pointerId!==jid) return;
-      const now=performance.now(),dx=e.clientX-this.jx,dt=Math.max(8,now-this.jt)/1000,pps=this.zw/ZOOM; this.jx=e.clientX; this.jt=now;
+      const now=performance.now(),dx=e.clientX-this.jx,dt=Math.max(8,now-this.jt)/1000,pps=this.zw/this.zs; this.jx=e.clientX; this.jt=now;
       if(this.playing){ this.bend=clamp(1-(dx/dt)/pps*0.5,0.6,1.4); this.applyRate(); this.jogT=now; }
       else this.off=clamp(this.off-dx/pps,0,this.dur()-0.001);
     });
@@ -848,7 +902,7 @@ class Deck{
     const o=this.xo,ow=this.co.width,oh=this.co.height;
     if(this.ov) o.drawImage(this.ov,0,0);
     if(!this.buf) return;
-    const A=this.an_,p=this.pos(),pps=cw/ZOOM,t0=p-ZOOM/2,mid=ch/2;
+    const A=this.an_,p=this.pos(),pps=cw/this.zs,t0=p-this.zs/2,mid=ch/2;
     if(this.loop){const a=(this.lA-t0)*pps,b=(this.lB-t0)*pps;z.fillStyle='rgba(55,226,125,.16)';z.fillRect(a,0,b-a,ch)}
     if(this.bpm){
       const bs=60/this.bpm;let k=Math.ceil((t0-this.grid)/bs);
@@ -873,6 +927,8 @@ class Deck{
     o.fillStyle='#fff'; o.fillRect(px-dp,0,dp*2,oh);
   }
   tick(now,dt){
+    if(this.mj){const r=this.mj/Math.max(dt,0.008);this.mj=0;if(this.playing){this.bend=clamp(1+r/800,0.75,1.25);this.applyRate();this.mjT=now}}
+    else if(this.mjT&&now-this.mjT>90){this.mjT=0;if(!this.jog&&this.bend!==1){this.bend=1;this.applyRate()}}
     if(this.jog&&this.playing&&this.bend!==1&&now-this.jogT>70){this.bend=1;this.applyRate()}
     this.draw();
     // meter
@@ -914,10 +970,11 @@ function setXf(v){
   S.xf=v; if(!ctx) return; const n=ctx.currentTime;
   if(decks[0].xg){decks[0].xg.gain.setTargetAtTime(Math.cos(v*Math.PI/2),n,0.008);decks[1].xg.gain.setTargetAtTime(Math.sin(v*Math.PI/2),n,0.008)}
 }
-new Knob($('[data-k=master]'),{v:M.master,def:0.82,fmt:v=>{const g=v*v*1.5;return g<0.001?'−∞':(20*Math.log10(g)>=0?'+':'')+(20*Math.log10(g)).toFixed(1)+' dB'},onChange:v=>{M.master=v;updateMaster()}});
-new Knob($('[data-k=mix]'),{v:M.mix,def:0.3,fmt:v=>v<0.02?'CUE':v>0.98?'MASTER':Math.round((1-v)*100)+'/'+Math.round(v*100),onChange:v=>{M.mix=v;updatePhones()}});
-new Knob($('[data-k=phones]'),{v:M.phones,def:0.8,fmt:pct,onChange:v=>{M.phones=v;updatePhones()}});
+reg('master',$('[data-k=master]'),{abs:v=>KG.master.set(v,true)});KG.master=new Knob($('[data-k=master]'),{v:M.master,def:0.82,fmt:v=>{const g=v*v*1.5;return g<0.001?'−∞':(20*Math.log10(g)>=0?'+':'')+(20*Math.log10(g)).toFixed(1)+' dB'},onChange:v=>{M.master=v;updateMaster()}});
+reg('mix',$('[data-k=mix]'),{abs:v=>KG.mix.set(v,true)});KG.mix=new Knob($('[data-k=mix]'),{v:M.mix,def:0.3,fmt:v=>v<0.02?'CUE':v>0.98?'MASTER':Math.round((1-v)*100)+'/'+Math.round(v*100),onChange:v=>{M.mix=v;updatePhones()}});
+reg('phones',$('[data-k=phones]'),{abs:v=>KG.phones.set(v,true)});KG.phones=new Knob($('[data-k=phones]'),{v:M.phones,def:0.8,fmt:pct,onChange:v=>{M.phones=v;updatePhones()}});
 const xfader=new Fader($('.xf'),{v:0.5,def:0.5,h:true,det:true,onChange:v=>setXf(v),onGrab:()=>{if(S.auto){S.auto=null;uiAuto()}}});
+reg('xf',xfader.el,{abs:v=>{if(S.auto){S.auto=null;uiAuto()}xfader.set(v,true)}});
 
 const ADUR=[4,8,16,32];
 function uiAuto(){ $('#auto').classList.toggle('on',!!S.auto); $('#adur').textContent=S.adur+' sn'; }
@@ -928,8 +985,8 @@ press($('#auto'),()=>{
   if(tgt.buf&&!tgt.playing) tgt.play();
   if(!tgt.buf){toast(`Deck ${tgt.id} boş`);return}
   S.auto={t0:performance.now(),from:S.xf,to,dur:S.adur*1000}; uiAuto();
-});
-press($('#adur'),()=>{S.adur=ADUR[(ADUR.indexOf(S.adur)+1)%ADUR.length]||8;store.set('adur',S.adur);uiAuto()});
+},null,'auto');
+press($('#adur'),()=>{S.adur=ADUR[(ADUR.indexOf(S.adur)+1)%ADUR.length]||8;store.set('adur',S.adur);uiAuto()},null,'adur');
 
 const MODES={stereo:'STEREO',split:'SPLIT',phones:'KULAKLIK',quad:'4 KANAL'};
 function uiMode(){
@@ -942,7 +999,7 @@ $('#mode').addEventListener('click',()=>{uiMode();$('#modes').classList.add('sho
 $$('#modes [data-m]').forEach(b=>b.addEventListener('click',()=>{route(b.dataset.m);$('#modes').classList.remove('show');toast('Çıkış: '+MODES[S.mode])}));
 $('#help').addEventListener('click',()=>$('#hlp').classList.add('show'));
 $$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.ov').classList.remove('show')));
-$$('#modes,#hlp').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));
+$$('#modes,#hlp,#midi').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));
 
 $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f&&S.load)S.load.loadFile(f)});
 
@@ -961,10 +1018,91 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 document.addEventListener('pointerdown',()=>{ if(ctx&&ctx.state!=='running') ctx.resume(); },true);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
+/* ---------------- keyboard (PC) ---------------- */
+const KEYS={KeyQ:'A.cue',KeyW:'A.play',KeyE:'A.sync',KeyR:'A.loop',KeyA:'A.nd-',KeyS:'A.nd+',Digit1:'A.pfl',KeyU:'B.cue',KeyI:'B.play',KeyO:'B.sync',KeyP:'B.loop',KeyJ:'B.nd-',KeyK:'B.nd+',Digit2:'B.pfl',Space:'auto'};
+function ctlDown(id){const c=CTL[id];if(c&&c.down&&!c._on){c._on=true;c.el.classList.add('dn');c.down()}}
+function ctlUp(id){const c=CTL[id];if(c&&c._on){c._on=false;c.el.classList.remove('dn');if(c.up)c.up()}}
+const anyOv=()=>$$('.ov.show').some(o=>o.id!=='rot');
+addEventListener('keydown',e=>{
+  if(!ctx||anyOv()||e.ctrlKey||e.metaKey||e.altKey) return;
+  const id=KEYS[e.code];
+  if(id){e.preventDefault();if(!e.repeat)ctlDown(id);return}
+  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();if(S.auto){S.auto=null;uiAuto()}xfader.set(S.xf+(e.code==='ArrowLeft'?-0.05:0.05),true)}
+});
+addEventListener('keyup',e=>{const id=KEYS[e.code];if(id)ctlUp(id)});
+
+/* ---------------- MIDI controller (Web MIDI + öğrenme) ---------------- */
+const NM={cue:'CUE',play:'PLAY',sync:'SYNC',loop:'LOOP',lsz:'LOOP boyu','nd-':'yavaşlat','nd+':'hızlandır',pfl:'kulaklık CUE',range:'tempo aralığı',beat:'ECHO BEAT',tempo:'TEMPO',fader:'kanal faderı',jog:'jog',gain:'GAIN',hi:'HI',mid:'MID',low:'LOW',filter:'FILTER',echo:'ECHO',rev:'REVERB',flg:'FLANGER',xf:'crossfader',auto:'AUTO FADE',adur:'AUTO süresi',master:'MASTER',mix:'CUE MIX',phones:'PHONES'};
+const ctlName=id=>{const [a,b]=id.split('.');return b?`Deck ${a} · ${NM[b]||b}`:(NM[a]||a)};
+const MIDI={acc:null,names:[],map:store.get('midimap',{}),learn:false,sel:null};
+function uiMidi(){
+  const n=Object.keys(MIDI.map).length;
+  $('#midib').classList.toggle('on',MIDI.names.length>0);
+  $('#mst').textContent=!navigator.requestMIDIAccess?'Bu tarayıcı MIDI desteklemiyor. Bilgisayarda Chrome ya da Edge, Android\'de Chrome kullan.'
+    :(MIDI.names.length?'Bağlı: '+MIDI.names.join(', '):MIDI.acc?'Controller görünmüyor. USB kablosunu kontrol et.':'Bağlı değil.')+' · '+n+' eşleşme';
+  const mapped=new Set(Object.values(MIDI.map));
+  $$('[data-ctl]').forEach(el=>{el.classList.toggle('lmap',MIDI.learn&&mapped.has(el.dataset.ctl));el.classList.toggle('lsel',MIDI.learn&&el.dataset.ctl===MIDI.sel)});
+  if(MIDI.learn) $('#lmsg').innerHTML=MIDI.sel?`<b>${ctlName(MIDI.sel)}</b> seçildi. Şimdi controller'da karşılığını oynat.`:'<b>MIDI öğret:</b> ekranda bir kontrole dokun, sonra controller\'da karşılığını oynat.';
+}
+async function midiConnect(){
+  if(!navigator.requestMIDIAccess){uiMidi();toast('Bu tarayıcı MIDI desteklemiyor');return false}
+  if(MIDI.acc) return true;
+  try{MIDI.acc=await navigator.requestMIDIAccess({sysex:false});MIDI.acc.onstatechange=midiAttach;midiAttach();store.set('midi',1);return true}
+  catch(e){toast('MIDI izni verilmedi ya da bu sayfada MIDI engelli');uiMidi();return false}
+}
+function midiAttach(){const ins=[...MIDI.acc.inputs.values()];ins.forEach(i=>{i.onmidimessage=onMidi});MIDI.names=ins.filter(i=>i.state!=='disconnected').map(i=>i.name);uiMidi()}
+function onMidi(e){
+  const d=e.data;if(!d||d.length<2)return;
+  const st=d[0]&0xF0,ch=d[0]&0x0F,d1=d[1],d2=d.length>2?d[2]:0;let key,kind,val;
+  if(st===0x90||st===0x80){key=`n${ch}.${d1}`;kind='n';val=st===0x90&&d2>0?1:0}
+  else if(st===0xB0){key=`c${ch}.${d1}`;kind='c';val=d2}
+  else if(st===0xE0){key=`p${ch}`;kind='p';val=((d2<<7)|d1)/16383}
+  else return;
+  if(MIDI.learn&&MIDI.sel){
+    const t=CTL[MIDI.sel]; if(kind==='n'&&!val) return; if((t.jog||t.abs)&&kind==='n') return;
+    MIDI.map[key]=MIDI.sel; store.set('midimap',MIDI.map); toast(ctlName(MIDI.sel)+' eşlendi',1400); MIDI.sel=null; uiMidi(); return;
+  }
+  const id=MIDI.map[key],c=id&&CTL[id]; if(!c||!ctx) return;
+  if(c.down){const on=kind==='n'?val===1:kind==='c'?val>=64:val>0.5;on?ctlDown(id):ctlUp(id)}
+  else if(c.abs) c.abs(kind==='c'?val/127:val);
+  else if(c.jog&&kind==='c') c.jog(val<64?val:val-128);
+}
+async function learnStart(){
+  if(!ctx){toast('Önce BAŞLA');return}
+  if(!(await midiConnect())) return;
+  MIDI.learn=true; MIDI.sel=null; document.body.classList.add('learning');
+  $('#midi').classList.remove('show'); $('#learn').classList.add('show'); uiMidi();
+}
+function learnStop(){MIDI.learn=false;MIDI.sel=null;document.body.classList.remove('learning');$('#learn').classList.remove('show');uiMidi()}
+$('#stage').addEventListener('pointerdown',e=>{
+  if(!MIDI.learn) return; const t=e.target.closest('[data-ctl]'); if(!t) return;
+  e.stopPropagation(); e.preventDefault(); MIDI.sel=t.dataset.ctl; uiMidi();
+},true);
+$('#midib').addEventListener('click',()=>{uiMidi();$('#midi').classList.add('show')});
+$('#mconn').addEventListener('click',()=>midiConnect());
+$('#mlearn').addEventListener('click',learnStart);
+$('#ldone').addEventListener('click',learnStop);
+let clrT=0;
+$('#mclear').addEventListener('click',()=>{
+  const t=performance.now(),b=$('#mclear b');
+  if(t-clrT<3000){MIDI.map={};store.set('midimap',{});clrT=0;b.textContent='SİL';uiMidi();toast('MIDI eşleşmeleri silindi')}
+  else{clrT=t;b.textContent='EMİN MİSİN?';setTimeout(()=>{b.textContent='SİL'},3000)}
+});
+uiMidi();
+
 /* ---------------- layout ---------------- */
 function fit(){
-  const b=$('#box'),s=Math.min(b.clientWidth/SW,b.clientHeight/SH);
+  const b=$('#box'),bw=b.clientWidth,bh=b.clientHeight,st=$('#stage'),band=$('#band');
+  if(!bw||!bh) return;
+  // telefon: sabit 820x360 sahne; geniş/yüksek ekran (PC, tablet): dalga formları üstte, alt alta
+  const fine=matchMedia('(pointer:fine)').matches;
+  let W=fine?clamp(bw/1.5,900,1280):960,H=W*bh/bw;
+  const tall=bw>=700&&H-366>=130;
+  if(tall) H=Math.min(H,366+360); else {W=SW;H=SH}
+  const s=Math.min(bw/W,bh/H);
+  st.style.width=W+'px'; st.style.height=H+'px'; st.classList.toggle('tall',tall); S.tall=tall;
   document.documentElement.style.setProperty('--s',s>0?s:1);
+  for(const d of decks){d.zs=tall?8:6;if(tall){if(d.$wz.parentNode!==band)band.append(d.$wz)}else if(d.$wz.parentNode!==d.el)d.el.insertBefore(d.$wz,d.$wo)}
   S.dpr=Math.min(window.devicePixelRatio||1,2.5);
   faders.forEach(f=>f.render());
   decks.forEach(d=>d.size());
@@ -1000,11 +1138,12 @@ $('#go').addEventListener('click',()=>{
   }
   ctx.resume();
   $('#start').classList.remove('show');
+  if(store.get('midi',0)) midiConnect();
   wake(); fit();
 });
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
-window.HDJ={decks,S,get ctx(){return ctx},route,analyze,makeDemo};
+window.HDJ={CTL,MIDI,onMidi,decks,S,get ctx(){return ctx},route,analyze,makeDemo};
 }
 </script>
 </body>
