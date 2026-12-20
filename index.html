@@ -180,7 +180,12 @@ body.learning [data-ctl].lmap{outline:1px solid var(--grn);outline-offset:1px}
 #learn{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:45;display:none;align-items:center;gap:12px;padding:8px 10px 8px 14px;background:#1d1a12;border:1px solid var(--amb);border-radius:10px;font:500 13px/1.3 system-ui,sans-serif;max-width:92vw}
 #learn.show{display:flex}#learn b{color:var(--amb)}
 #learn button{height:30px;padding:0 14px;font:700 13px/1 var(--f);flex:none}
-#midib.on{color:var(--grn);border-color:#2a6b45}
+#midib.on,#rb.on{color:var(--grn);border-color:#2a6b45}
+#rb.wait{color:var(--amb)}
+#rcodebig{font:700 56px/1 var(--f);letter-spacing:10px;color:var(--amb);text-align:center;margin:8px 0}
+#rcodebig:empty{display:none}
+.rj{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px}
+#rcode{font:700 22px/1 var(--f);letter-spacing:4px;text-transform:uppercase;text-align:center;background:#0b0d11;color:#fff;border:1px solid #363d49;border-radius:5px;padding:0 8px;min-height:46px;-webkit-user-select:text;user-select:text}
 #toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;background:#000e;border:1px solid var(--ln);padding:8px 14px;border-radius:8px;font:500 13px/1.3 system-ui,sans-serif;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
 #toast.show{opacity:1}
 </style>
@@ -194,6 +199,7 @@ body.learning [data-ctl].lmap{outline:1px solid var(--grn);outline-offset:1px}
     <div class="mm"><span>MASTER</span><div class="bar" id="mL"><i></i></div><div class="bar" id="mR"><i></i></div><div id="clip" style="grid-column:3;grid-row:1/3"></div></div>
     <div class="sp"></div>
     <button class="tb" id="mode">ÇIKIŞ: <b>STEREO</b></button>
+    <button class="tb" id="rb">UZAK</button>
     <button class="tb" id="midib">MIDI</button>
     <button class="tb" id="help">YARDIM</button>
     <button class="tb" id="fs" aria-label="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
@@ -275,6 +281,8 @@ body.learning [data-ctl].lmap{outline:1px solid var(--grn);outline-offset:1px}
     <li>Deck B: <b>U</b> CUE, <b>I</b> PLAY, <b>O</b> SYNC, <b>P</b> LOOP, <b>J / K</b> yavaşlat / hızlandır, <b>2</b> kulaklık CUE.</li>
     <li><b>← →</b> crossfader, <b>Boşluk</b> AUTO FADE.</li>
   </ul>
+  <h3>Uzaktan kumanda</h3>
+  <p>Üstteki <b>UZAK</b> düğmesi: PC'de <b>YAYIN</b> bir kod verir, telefonda o kodu yazıp <b>KUMANDA</b>'ya basınca telefon PC'deki HandDJ'in kumandası olur. Telefondan yüklenen şarkılar PC'ye gönderilir.</p>
   <h3>MIDI controller</h3>
   <p>Üstteki <b>MIDI</b> düğmesinden controller'ı bağla, sonra <b>ÖĞRET</b> ile eşle: ekranda bir kontrole dokun, controller'da karşılığını oynat. Jog için ekrandaki üst dalga formuna dokunup tekeri çevir. Eşleşmeler bu tarayıcıda kalır.</p>
 </div></div>
@@ -291,6 +299,19 @@ body.learning [data-ctl].lmap{outline:1px solid var(--grn);outline-offset:1px}
   <p class="note">MIDI bilgisayarda Chrome ve Edge'de, Android'de Chrome'da (USB OTG adaptörüyle) çalışır. iPhone'daki Safari desteklemez. Jog tekerinin üstü ve kenarı ayrı mesaj gönderiyorsa ikisini de öğret.</p>
 </div></div>
 
+<div class="ov" id="uzak"><div class="pnl">
+  <button class="x" data-close>✕</button>
+  <h2>Uzaktan kumanda</h2>
+  <p id="rst"></p>
+  <div id="rcodebig"></div>
+  <div class="md">
+    <button id="rhost"><b>YAYIN</b><span>Bu cihaz çalsın (PC). Bir kod oluşturur; telefon bu kodla bağlanıp kumanda olur.</span></button>
+    <div class="rj"><input id="rcode" maxlength="6" placeholder="KOD" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Bağlantı kodu"><button id="rjoin"><b>KUMANDA</b><span>Bu cihaz kumanda olsun (telefon): PC'deki kodu yaz, bas.</span></button></div>
+    <button id="rstop"><b>KAPAT</b><span>Uzak bağlantıyı kapat.</span></button>
+  </div>
+  <p class="note">İki cihazda da bu linki aç ve BAŞLA'ya bas. PC'de YAYIN'a bas, çıkan kodu telefonda yazıp KUMANDA'ya bas. Ses PC'den çıkar; telefon PC'deki deckleri gösterir ve kontrol eder. Telefonda LOAD ile seçilen şarkı PC'ye gönderilip oradaki decke yüklenir. En iyi iki cihaz aynı Wi-Fi'dayken çalışır. Eşleştirme için ücretsiz PeerJS sunucusu kullanılır; ses, komutlar ve dosyalar doğrudan iki cihaz arasında gider.</p>
+</div></div>
+
 <div id="learn"><span id="lmsg"></span><button id="ldone">BİTTİ</button></div>
 
 <div id="toast"></div>
@@ -305,7 +326,9 @@ const store={get(k,d){try{const v=localStorage.getItem('handdj.'+k);return v==nu
 const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60),x=Math.floor(s%60);return m+':'+(x<10?'0':'')+x};
 const frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 const S={xf:0.5,mode:store.get('mode','stereo'),adur:store.get('adur',8),auto:null,tt:0,pflHint:false,load:null,dpr:1};
-function toast(m,ms=2800){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(S.tt);S.tt=setTimeout(()=>t.classList.remove('show'),ms)}
+const R={role:null,peer:null,conns:[],code:'',files:{},ml:[0,0],clip:false,rt:0,get remote(){return this.role==='remote'},send(m){for(const c of this.conns)if(c.open)try{c.send(m)}catch(e){}}};
+function emitCtl(o,v){const id=o.el.dataset.ctl;if(R.remote&&id)R.send({t:'a',id,v});else o.onChange(v)}
+function toast(m,ms=2800){if(R.role==='host')R.send({t:'toast',m});const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(S.tt);S.tt=setTimeout(()=>t.classList.remove('show'),ms)}
 
 const IC={
   play:'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>',
@@ -365,15 +388,15 @@ class Knob{
     el.addEventListener('pointerdown',e=>{
       e.preventDefault(); if(id!==null) return; id=e.pointerId; try{el.setPointerCapture(id)}catch(_){}
       const t=performance.now(); if(t-lt<320){this.set(this.def,true);lt=0}else lt=t;
-      sy=e.clientY; sx=e.clientX; sv=this.v; el.classList.add('on'); this.show();
+      sy=e.clientY; sx=e.clientX; sv=this.v; el.classList.add('on'); this.show(); this.act=true;
     });
     el.addEventListener('pointermove',e=>{ if(e.pointerId!==id) return; this.set(sv+((sy-e.clientY)+(e.clientX-sx)*0.6)/170,true); this.show(); });
-    const up=e=>{ if(e.pointerId!==id) return; id=null; el.classList.remove('on'); clearTimeout(this.tt); this.tt=setTimeout(()=>{this.lb.textContent=this.name},800); };
+    const up=e=>{ if(e.pointerId!==id) return; id=null; this.act=false; el.classList.remove('on'); clearTimeout(this.tt); this.tt=setTimeout(()=>{this.lb.textContent=this.name},800); };
     el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
     el.addEventListener('wheel',e=>{e.preventDefault();this.set(this.v-Math.sign(e.deltaY)*0.025,true);this.show();clearTimeout(this.tt);this.tt=setTimeout(()=>{this.lb.textContent=this.name},800)},{passive:false});
     this.render();
   }
-  set(v,emit){ v=clamp(v,0,1); if(this.bi&&Math.abs(v-0.5)<0.025) v=0.5; this.v=v; this.render(); if(emit) this.onChange(v); }
+  set(v,emit){ v=clamp(v,0,1); if(this.bi&&Math.abs(v-0.5)<0.025) v=0.5; this.v=v; this.render(); if(emit) emitCtl(this,v); }
   show(){ if(this.fmt) this.lb.textContent=this.fmt(this.v); }
   render(){
     const a=-KA+this.v*2*KA;
@@ -394,17 +417,17 @@ class Fader{
     };
     el.addEventListener('pointerdown',e=>{
       e.preventDefault(); if(id!==null) return; id=e.pointerId; try{el.setPointerCapture(id)}catch(_){}
-      this.onGrab(); el.classList.add('on');
+      this.onGrab(); el.classList.add('on'); this.act=true;
       const t=performance.now(); if(t-lt<320){this.set(this.def,true);lt=0}else lt=t;
       const q=at(e); if(Math.abs(q.d)<=q.c*0.9) grab=q.f-this.v; else {grab=0; this.set(q.f,true);}
     });
     el.addEventListener('pointermove',e=>{ if(e.pointerId!==id) return; this.set(at(e).f-grab,true); });
-    const up=e=>{ if(e.pointerId!==id) return; id=null; el.classList.remove('on'); };
+    const up=e=>{ if(e.pointerId!==id) return; id=null; this.act=false; el.classList.remove('on'); };
     el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
     el.addEventListener('wheel',e=>{e.preventDefault();this.onGrab();this.set(this.v+(this.h?1:-1)*Math.sign(e.deltaY||e.deltaX)*0.03,true)},{passive:false});
     this.render();
   }
-  set(v,emit){ v=clamp(v,0,1); if(this.det&&Math.abs(v-0.5)<0.018) v=0.5; this.v=v; this.render(); if(emit) this.onChange(v); }
+  set(v,emit){ v=clamp(v,0,1); if(this.det&&Math.abs(v-0.5)<0.018) v=0.5; this.v=v; this.render(); if(emit) emitCtl(this,v); }
   render(){
     if(this.h){const L=this.el.offsetWidth-this.cap.offsetWidth;this.cap.style.transform=`translateX(${(this.v*L).toFixed(1)}px)`}
     else{const L=this.el.offsetHeight-this.cap.offsetHeight;this.cap.style.transform=`translateY(${((1-this.v)*L).toFixed(1)}px)`}
@@ -415,8 +438,8 @@ function reg(id,el,o){CTL[id]=Object.assign({el},o);el.dataset.ctl=id;return CTL
 function press(el,down,up,cid){
   if(cid) reg(cid,el,{down:down||(()=>{}),up:up||null});
   let id=null;
-  el.addEventListener('pointerdown',e=>{ e.preventDefault(); if(id!==null) return; id=e.pointerId; try{el.setPointerCapture(id)}catch(_){} el.classList.add('dn'); if(down) down(e); });
-  const u=e=>{ if(e.pointerId!==id) return; id=null; el.classList.remove('dn'); if(up) up(e); };
+  el.addEventListener('pointerdown',e=>{ e.preventDefault(); if(id!==null) return; id=e.pointerId; try{el.setPointerCapture(id)}catch(_){} el.classList.add('dn'); if(cid&&R.remote) R.send({t:'d',id:cid}); else if(down) down(e); });
+  const u=e=>{ if(e.pointerId!==id) return; id=null; el.classList.remove('dn'); if(cid&&R.remote) R.send({t:'u',id:cid}); else if(up) up(e); };
   el.addEventListener('pointerup',u); el.addEventListener('pointercancel',u);
 }
 const fmtDb=db=>(db<=-39.5?'KILL':(db>0?'+':'')+db.toFixed(1)+' dB');
@@ -596,8 +619,8 @@ class Deck{
   other(){ return decks[this.i^1]; }
   dur(){ return this.buf?this.buf.duration:0; }
   pos(){
-    if(!this.playing||!ctx) return this.off;
-    let p=this.off+(ctx.currentTime-this.anc)*this.rate;
+    if(!this.playing||(!ctx&&!R.remote)) return this.off;
+    let p=this.off+((R.remote?performance.now()/1000:ctx.currentTime)-this.anc)*this.rate;
     if(this.loop&&p>=this.lB){const L=this.lB-this.lA;p=this.lA+((p-this.lA)%L)}
     return Math.min(p,this.dur());
   }
@@ -783,18 +806,46 @@ class Deck{
     this.uiLoop();
   }
   jogMidi(d){
+    if(R.remote){R.send({t:'jm',d:this.i,v:d});return}
     if(!this.buf) return;
     if(this.playing) this.mj+=d; else this.off=clamp(this.off+d*0.012,0,this.dur()-0.001);
+  }
+  jogSec(s){
+    if(!this.buf) return;
+    if(this.playing) this.js=(this.js||0)+s; else this.off=clamp(this.off+s,0,this.dur()-0.001);
+  }
+  /* remote mirror: state from the host PC */
+  applyRemote(x){
+    this.buf=x.dur?{duration:x.dur}:null;
+    if(x.n!==this.name){this.name=x.n;this.$ti.textContent=x.n||'Boş deck'}
+    this.$em.style.display=this.buf?'none':'';
+    if(x.bz!==this.bzs){this.bzs=x.bz;this.busy(x.bz||false)}
+    Object.assign(this,{playing:x.pl,prev:x.pv,latch:x.la,rate:x.r,off:x.pos,anc:performance.now()/1000,bpm:x.bpm,grid:x.g,tempo:x.tp,range:x.rg,cuePt:x.cue,loop:x.lp,lA:x.lA,lB:x.lB,lsz:x.lsz,sync:x.sy,rlv:x.lv});
+    if(x.pfl!==this.pfl){this.pfl=x.pfl;this.$pfl.classList.toggle('on',x.pfl)}
+    if(x.ed!==this.ediv){this.ediv=x.ed;this.$ed.textContent=({0.25:'1/4',0.5:'1/2',0.75:'3/4',1:'1'})[x.ed]||'1/2'}
+    for(const k in x.p){this.p[k]=x.p[k];const kn=this.kn[k];if(kn&&!kn.act&&Math.abs(kn.v-x.p[k])>1e-4)kn.set(x.p[k],false)}
+    if(!this.fader.act&&Math.abs(this.fader.v-x.p.fader)>1e-4)this.fader.set(x.p.fader,false);
+    const tv=0.5+x.tp/(2*x.rg); if(!this.tf.act&&Math.abs(this.tf.v-tv)>1e-4)this.tf.set(tv,false);
+    this.uiTempo(); this.uiRange(); this.uiSync(); this.uiLoop();
+    if(!x.dur){if(this.an_){this.an_=null;this.wvGot=-1;this.renderOverview()}}
+    else if(x.wv!==this.wvGot&&(!this.wreq||performance.now()-this.wreq>3000)){this.wreq=performance.now();R.send({t:'wreq',d:this.i})}
+  }
+  resetLocal(){
+    Object.assign(this,{buf:null,an_:null,name:'',playing:false,prev:false,latch:false,loop:false,sync:false,off:0,tempo:0,rate:1,bend:1,wvGot:-1,rlv:0,bzs:''});
+    this.$ti.textContent='Boş deck'; this.$em.style.display=''; this.busy(false); this.tf.set(0.5,false);
+    for(const k in this.p) this.setP(k,this.p[k]);
+    this.renderOverview(); this.uiTempo(); this.uiSync(); this.uiLoop();
   }
   /* loading */
   async loadFile(file){
     if(!this.canLoad()) return;
+    this.busy('Yükleniyor…'); let ab=null; try{ab=await file.arrayBuffer()}catch(e){}
+    await this.loadAB(ab,file.name);
+  }
+  async loadAB(ab,fname){
     this.busy('Yükleniyor…');
-    try{
-      const ab=await file.arrayBuffer(); const buf=await decode(ab);
-      this.busy('Analiz…');
-      this.setBuffer(buf,file.name.replace(/\.[^.]+$/,''),await analyze(buf));
-    }catch(e){ console.error(e); toast('Bu dosya açılamadı: '+file.name); }
+    try{ const buf=await decode(ab); this.busy('Analiz…'); this.setBuffer(buf,fname.replace(/\.[^.]+$/,''),await analyze(buf)); }
+    catch(e){ console.error(e); toast('Bu dosya açılamadı: '+fname); }
     this.busy(false);
   }
   async loadDemo(){
@@ -813,7 +864,7 @@ class Deck{
   setBuffer(buf,name,A){
     this.stopSrc(); this.playing=false; this.loop=false; this.prev=this.latch=false; this.sync=false;
     this.buf=buf; this.an_=A; this.name=name; this.bpm=A.bpm; this.grid=A.grid; this.cuePt=A.first; this.off=A.first;
-    this.ag=Math.pow(10,clamp(-12.5-A.rmsDb,-9,9)/20);
+    this.ag=Math.pow(10,clamp(-12.5-A.rmsDb,-9,9)/20); this.wv=(this.wv||0)+1;
     this.range=0.08; this.tempo=0; this.bend=1; this.rate=1; this.tf.set(0.5,false);
     this.setP('gain',this.p.gain); this.echoTime();
     this.$ti.textContent=name; this.$em.style.display='none';
@@ -828,7 +879,7 @@ class Deck{
     this.$mt=$('#sf'+this.id+' .mt i');
     this.cz=q('.wz canvas'); this.xz=this.cz.getContext('2d'); this.co=q('.wo canvas'); this.xo=this.co.getContext('2d');
     q('.ld').addEventListener('click',()=>{ if(!ctx) return; S.load=this; const f=$('#file'); f.value=''; f.click(); });
-    q('.demo').addEventListener('click',()=>this.loadDemo());
+    q('.demo').addEventListener('click',()=>R.remote?R.send({t:'demo',d:this.i}):this.loadDemo());
     press(this.$cue,()=>this.cueDown(),()=>this.cueUp(),I+'cue');
     press(this.$play,()=>this.playPress(),null,I+'play');
     press(this.$sync,()=>this.syncPress(),null,I+'sync');
@@ -838,7 +889,7 @@ class Deck{
     press(this.$rg,()=>{const r=[0.08,0.16,0.5];this.range=r[(r.indexOf(this.range)+1)%3];if(Math.abs(this.tempo)>this.range)this.setTempo(this.tempo,false);this.tf.set(0.5+this.tempo/(2*this.range),false);this.uiRange()},null,I+'range');
     press(this.$pfl,()=>{this.pfl=!this.pfl;if(this.pf)this.sp(this.pf.gain,this.pfl?1:0,0.01);this.$pfl.classList.toggle('on',this.pfl);updatePhones();
       if(this.pfl&&S.mode==='stereo'&&!S.pflHint){S.pflHint=true;toast('Kulaklıkta ayrı duymak için üstten ÇIKIŞ → SPLIT ya da KULAKLIK seç',4200)}},null,I+'pfl');
-    const ed=q('.ediv'),E2=[[0.25,'1/4'],[0.5,'1/2'],[0.75,'3/4'],[1,'1']];
+    const ed=q('.ediv');this.$ed=ed;const E2=[[0.25,'1/4'],[0.5,'1/2'],[0.75,'3/4'],[1,'1']];
     press(ed,()=>{const i=(E2.findIndex(x=>x[0]===this.ediv)+1)%E2.length;this.ediv=E2[i][0];ed.textContent=E2[i][1];this.echoTime()},null,I+'beat');
     this.tf=new Fader(q('.tf'),{v:0.5,def:0.5,det:true,onChange:v=>this.setTempo((v-0.5)*2*this.range,true)});
     reg(I+'tempo',this.tf.el,{abs:v=>this.tf.set(v,true)});
@@ -849,14 +900,15 @@ class Deck{
       filter:{bi:true,fmt:v=>{const b=(v-0.5)*2,a=Math.abs(b);if(a<0.04)return'OFF';const f=b<0?20000*Math.pow(160/20000,(a-0.04)/0.96):20*Math.pow(7000/20,(a-0.04)/0.96);return(b<0?'LPF ':'HPF ')+(f>=1000?(f/1000).toFixed(1)+'k':Math.round(f))}},
       echo:{v:0,def:0,fmt:pct}, rev:{v:0,def:0,fmt:pct}, flg:{v:0,def:0,fmt:pct}
     };
-    const all=[...$$('.kn',el),...$$('.kn',sk)];
-    for(const k of all){const key=k.dataset.k,o=fx[key],kn=new Knob(k,Object.assign({v:0.5,def:0.5},o,{onChange:v=>this.setP(key,v)}));reg(I+key,k,{abs:v=>kn.set(v,true)})}
+    const all=[...$$('.kn',el),...$$('.kn',sk)]; this.kn={};
+    for(const k of all){const key=k.dataset.k,o=fx[key],kn=new Knob(k,Object.assign({v:0.5,def:0.5},o,{onChange:v=>this.setP(key,v)}));this.kn[key]=kn;reg(I+key,k,{abs:v=>kn.set(v,true)})}
     // zoom waveform: jog / scrub
     const wz=q('.wz'); let jid=null;
     this.$wz=wz; this.$wo=q('.wo'); reg(I+'jog',wz,{jog:d=>this.jogMidi(d)});
     wz.addEventListener('pointerdown',e=>{ if(!this.buf||e.target.closest('button')) return; e.preventDefault(); jid=e.pointerId; try{wz.setPointerCapture(jid)}catch(_){} this.jx=e.clientX; this.jt=performance.now(); this.jog=true; this.zw=wz.getBoundingClientRect().width; });
     wz.addEventListener('pointermove',e=>{ if(e.pointerId!==jid) return;
       const now=performance.now(),dx=e.clientX-this.jx,dt=Math.max(8,now-this.jt)/1000,pps=this.zw/this.zs; this.jx=e.clientX; this.jt=now;
+      if(R.remote){R.send({t:'jog',d:this.i,s:-dx/pps});return}
       if(this.playing){ this.bend=clamp(1-(dx/dt)/pps*0.5,0.6,1.4); this.applyRate(); this.jogT=now; }
       else this.off=clamp(this.off-dx/pps,0,this.dur()-0.001);
     });
@@ -864,14 +916,14 @@ class Deck{
     wz.addEventListener('pointerup',jup); wz.addEventListener('pointercancel',jup);
     // overview: jump
     const wo=q('.wo'); let oid=null;
-    const ov=(e,first)=>{const r=wo.getBoundingClientRect(),t=clamp((e.clientX-r.left)/r.width,0,1)*this.dur();if(this.playing){if(first)this.seek(t);else this.ovp=t}else this.seek(t)};
+    const ov=(e,first)=>{const r=wo.getBoundingClientRect(),t=clamp((e.clientX-r.left)/r.width,0,1)*this.dur();if(R.remote){const f=t/this.dur();if(first)R.send({t:'seek',d:this.i,f});else this.ovf=f;return}if(this.playing){if(first)this.seek(t);else this.ovp=t}else this.seek(t)};
     wo.addEventListener('pointerdown',e=>{ if(!this.buf) return; e.preventDefault(); oid=e.pointerId; try{wo.setPointerCapture(oid)}catch(_){} this.ovp=null; ov(e,true); });
     wo.addEventListener('pointermove',e=>{ if(e.pointerId===oid) ov(e,false); });
-    const oup=e=>{ if(e.pointerId!==oid) return; oid=null; if(this.playing&&this.ovp!=null) this.seek(this.ovp); this.ovp=null; };
+    const oup=e=>{ if(e.pointerId!==oid) return; oid=null; if(this.playing&&this.ovp!=null) this.seek(this.ovp); this.ovp=null; if(R.remote&&this.ovf!=null) R.send({t:'seek',d:this.i,f:this.ovf}); this.ovf=null; };
     wo.addEventListener('pointerup',oup); wo.addEventListener('pointercancel',oup);
     // drag & drop (desktop)
     el.addEventListener('dragover',e=>e.preventDefault());
-    el.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)this.loadFile(f)});
+    el.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)(R.remote?sendFile(this,f):this.loadFile(f))});
   }
   uiPlay(){ this.ps=this.cs=null; this.txt=0; }
   uiTempo(){
@@ -889,7 +941,7 @@ class Deck{
   renderOverview(){
     const c=this.co,w=c.width,h=c.height,oc=document.createElement('canvas');oc.width=w;oc.height=h;
     const x=oc.getContext('2d');x.fillStyle='#090b0e';x.fillRect(0,0,w,h);
-    if(this.buf){
+    if(this.buf&&this.an_){
       const A=this.an_,fpp=A.F/w,mid=h/2;
       for(let X=0;X<w;X++){let f0=Math.floor(X*fpp),f1=Math.max(f0+1,Math.floor((X+1)*fpp)),mx=0,mc=0;for(let f=f0;f<f1&&f<A.F;f++)if(A.amp[f]>mx){mx=A.amp[f];mc=A.col[f]}
         if(mx){const hh=mx/255*mid*0.92;x.fillStyle=PAL[mc];x.fillRect(X,mid-hh,1,hh*2)}}
@@ -901,7 +953,7 @@ class Deck{
     z.fillStyle='#090b0e'; z.fillRect(0,0,cw,ch);
     const o=this.xo,ow=this.co.width,oh=this.co.height;
     if(this.ov) o.drawImage(this.ov,0,0);
-    if(!this.buf) return;
+    if(!this.buf||!this.an_) return;
     const A=this.an_,p=this.pos(),pps=cw/this.zs,t0=p-this.zs/2,mid=ch/2;
     if(this.loop){const a=(this.lA-t0)*pps,b=(this.lB-t0)*pps;z.fillStyle='rgba(55,226,125,.16)';z.fillRect(a,0,b-a,ch)}
     if(this.bpm){
@@ -927,12 +979,13 @@ class Deck{
     o.fillStyle='#fff'; o.fillRect(px-dp,0,dp*2,oh);
   }
   tick(now,dt){
+    if(this.js){const v=this.js/Math.max(dt,0.008);this.js=0;if(this.playing){this.bend=clamp(1+v*0.5,0.6,1.4);this.applyRate();this.mjT=now}}
     if(this.mj){const r=this.mj/Math.max(dt,0.008);this.mj=0;if(this.playing){this.bend=clamp(1+r/800,0.75,1.25);this.applyRate();this.mjT=now}}
     else if(this.mjT&&now-this.mjT>90){this.mjT=0;if(!this.jog&&this.bend!==1){this.bend=1;this.applyRate()}}
     if(this.jog&&this.playing&&this.bend!==1&&now-this.jogT>70){this.bend=1;this.applyRate()}
     this.draw();
     // meter
-    let lv=0; if(this.an){const m=peak(this.an);lv=clamp((20*Math.log10(m+1e-9)+42)/42,0,1)}
+    let lv=0; if(R.remote) lv=this.rlv||0; else if(this.an){const m=peak(this.an);lv=clamp((20*Math.log10(m+1e-9)+42)/42,0,1)}
     this.lv=Math.max(lv,this.lv-dt*1.4); this.$mt.style.transform=`scaleY(${(1-this.lv).toFixed(3)})`;
     // text + lamps ~10x/s
     if(now-this.txt>100){
@@ -992,16 +1045,16 @@ const MODES={stereo:'STEREO',split:'SPLIT',phones:'KULAKLIK',quad:'4 KANAL'};
 function uiMode(){
   $('#mode b').textContent=MODES[S.mode];
   $$('#modes [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
-  const q=ctx&&ctx.destination.maxChannelCount>=4; const qb=$('#modes [data-m=quad]'); qb.disabled=!!ctx&&!q;
+  const q=ctx&&ctx.destination.maxChannelCount>=4; const qb=$('#modes [data-m=quad]'); qb.disabled=!R.remote&&!!ctx&&!q;
   $('#qinfo').textContent=ctx?(q?'(Bu cihazda '+ctx.destination.maxChannelCount+' çıkış kanalı var.)':'(Bu cihazda çok kanallı çıkış görünmüyor.)'):'';
 }
 $('#mode').addEventListener('click',()=>{uiMode();$('#modes').classList.add('show')});
-$$('#modes [data-m]').forEach(b=>b.addEventListener('click',()=>{route(b.dataset.m);$('#modes').classList.remove('show');toast('Çıkış: '+MODES[S.mode])}));
+$$('#modes [data-m]').forEach(b=>b.addEventListener('click',()=>{if(R.remote){R.send({t:'mode',m:b.dataset.m});$('#modes').classList.remove('show');return}route(b.dataset.m);$('#modes').classList.remove('show');toast('Çıkış: '+MODES[S.mode])}));
 $('#help').addEventListener('click',()=>$('#hlp').classList.add('show'));
 $$('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.ov').classList.remove('show')));
-$$('#modes,#hlp,#midi').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));
+$$('#modes,#hlp,#midi,#uzak').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));
 
-$('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f&&S.load)S.load.loadFile(f)});
+$('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f&&S.load)(R.remote?sendFile(S.load,f):S.load.loadFile(f))});
 
 $('#fs').addEventListener('click',async()=>{
   const d=document,el=d.documentElement;
@@ -1018,10 +1071,129 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 document.addEventListener('pointerdown',()=>{ if(ctx&&ctx.state!=='running') ctx.resume(); },true);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
+/* ---------------- uzaktan kumanda (WebRTC + PeerJS) ---------------- */
+const RALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const newCode=()=>Array.from({length:5},()=>RALPH[Math.floor(Math.random()*RALPH.length)]).join('');
+function peerOpts(){const q=new URLSearchParams(location.search).get('ps');if(!q)return{debug:0};const [h,p]=q.split(':');return{host:h,port:+p||9000,path:'/',secure:false,debug:0}}
+let peerLib=null;
+function loadPeer(){
+  if(window.Peer) return Promise.resolve();
+  if(!peerLib){
+    const add=(src,res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=()=>window.Peer?res():rej();s.onerror=rej;document.head.append(s)};
+    peerLib=new Promise((res,rej)=>add('peerjs.min.js',res,()=>add('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',res,rej)));
+    peerLib.catch(()=>{peerLib=null});
+  }
+  return peerLib;
+}
+function hostState(){
+  return {xf:S.xf,mode:S.mode,auto:!!S.auto,adur:S.adur,m:[M.master,M.mix,M.phones],ml:[mL,mR],clip:performance.now()-clipT<700,
+    d:decks.map(d=>({n:d.name||'',dur:d.dur(),pos:d.pos(),pl:d.playing,pv:d.prev,la:d.latch,r:d.rate,bpm:d.bpm,g:d.grid,tp:d.tempo,rg:d.range,cue:d.cuePt,lp:d.loop,lA:d.lA,lB:d.lB,lsz:d.lsz,sy:d.sync,pfl:d.pfl,ed:d.ediv,p:d.p,lv:d.lv,wv:d.wv||0,bz:d.$busy.classList.contains('show')?d.$busy.textContent:''}))};
+}
+function applyState(s){
+  S.xf=s.xf; if(!xfader.act&&Math.abs(xfader.v-s.xf)>1e-4) xfader.set(s.xf,false);
+  if(S.mode!==s.mode){S.mode=s.mode;uiMode()}
+  S.auto=s.auto?{r:1}:null; S.adur=s.adur; uiAuto();
+  ['master','mix','phones'].forEach((k,i)=>{M[k]=s.m[i];if(!KG[k].act&&Math.abs(KG[k].v-s.m[i])>1e-4)KG[k].set(s.m[i],false)});
+  R.ml=s.ml; R.clip=s.clip;
+  s.d.forEach((x,i)=>decks[i].applyRemote(x));
+}
+function onMsg(c,m){
+  if(!m||typeof m!=='object') return;
+  if(R.role==='host'){
+    const d=decks[m.d];
+    switch(m.t){
+      case 'd': ctlDown(m.id); break;
+      case 'u': ctlUp(m.id); break;
+      case 'a': {const k=CTL[m.id]; if(k&&k.abs) k.abs(clamp(+m.v||0,0,1)); break}
+      case 'jog': if(d) d.jogSec(clamp(+m.s||0,-5,5)); break;
+      case 'jm': if(d) d.jogMidi(clamp(+m.v||0,-64,64)); break;
+      case 'seek': if(d&&d.buf) d.seek(clamp(+m.f||0,0,1)*d.dur()); break;
+      case 'demo': if(d) d.loadDemo(); break;
+      case 'mode': if(MODES[m.m]) route(m.m); break;
+      case 'wreq': if(d&&d.an_) c.send({t:'wave',d:m.d,v:d.wv,F:d.an_.F,fps:d.an_.fps,amp:d.an_.amp.buffer.slice(0),col:d.an_.col.buffer.slice(0)}); break;
+      case 'fs': {const ok=!!d&&d.canLoad(); R.files[m.k]={d:m.d,name:String(m.name||'şarkı'),size:+m.size||0,parts:[],got:0,ok}; if(ok) d.busy('Alınıyor…'); break}
+      case 'fc': {const f=R.files[m.k]; if(!f||!f.ok) break; const b=m.b instanceof ArrayBuffer?m.b:(m.b&&m.b.buffer); if(!b) break; f.parts.push(b); f.got+=b.byteLength; if(f.size) decks[f.d].busy('Alınıyor '+Math.round(f.got/f.size*100)+'%'); break}
+      case 'fe': {const f=R.files[m.k]; delete R.files[m.k]; if(f&&f.ok) new Blob(f.parts).arrayBuffer().then(ab=>decks[f.d].loadAB(ab,f.name)); break}
+    }
+  } else if(R.role==='remote'){
+    if(m.t==='st') applyState(m.s);
+    else if(m.t==='wave'){const d=decks[m.d]; if(d){d.an_={F:m.F,fps:m.fps,amp:new Uint8Array(m.amp),col:new Uint8Array(m.col)};d.wvGot=m.v;d.renderOverview()}}
+    else if(m.t==='toast') toast(String(m.m));
+  }
+}
+setInterval(()=>{if(R.role==='host'&&R.conns.length)R.send({t:'st',s:hostState()})},100);
+async function sendFile(d,file){
+  const c=R.conns.find(x=>x.open); if(!c){toast('Kumanda PC\'ye bağlı değil');return}
+  const k=Date.now()+'-'+Math.random().toString(36).slice(2,7),CH=16000;
+  d.busy('Gönderiliyor…');
+  try{
+    const ab=await file.arrayBuffer(); c.send({t:'fs',k,d:d.i,name:file.name,size:ab.byteLength});
+    for(let o=0,n=0;o<ab.byteLength;o+=CH,n++){
+      while(c.open&&((c.dataChannel&&c.dataChannel.bufferedAmount>(1<<20))||(c.bufferSize||0)>32)) await new Promise(r=>setTimeout(r,25));
+      if(!c.open) throw 0;
+      c.send({t:'fc',k,b:ab.slice(o,o+CH)});
+      if(n%16===0){d.bzs='';d.busy('Gönderiliyor '+Math.round(o/ab.byteLength*100)+'%')}
+    }
+    c.send({t:'fe',k});
+  }catch(e){toast('Dosya gönderilemedi')}
+  d.busy(false); d.bzs='';
+}
+function uiRemote(){
+  const b=$('#rb'),on=R.conns.some(c=>c.open);
+  b.classList.toggle('on',(R.role==='host'&&!!R.code)||(R.remote&&on));
+  b.classList.toggle('wait',R.remote&&!on);
+  b.textContent=R.role==='host'?(R.code?'UZAK · '+R.code:'UZAK…'):R.remote?(on?'KUMANDA':'KUMANDA…'):'UZAK';
+  $('#rst').textContent=R.role==='host'?(R.code?'Bu cihaz yayında. Telefonda bu kodu yaz:'+(R.conns.length?` (${R.conns.length} kumanda bağlı)`:' (kumanda bekleniyor)'):'Kod alınıyor…')
+    :R.remote?(on?`PC'ye bağlı (${R.code}). Ekrandaki her hareket PC'deki HandDJ'e gider.`:`${R.code} koduna bağlanılıyor…`):'Bağlı değil.';
+  $('#rcodebig').textContent=R.role==='host'&&R.code?R.code:'';
+}
+function setupConn(c){
+  c.on('open',()=>{if(!R.conns.includes(c))R.conns.push(c);uiRemote();if(R.role==='host'){c.send({t:'st',s:hostState()});toast('Kumanda bağlandı')}else toast('PC\'ye bağlandı')});
+  c.on('data',m=>onMsg(c,m));
+  const gone=()=>{if(!R.conns.includes(c))return;R.conns=R.conns.filter(x=>x!==c);uiRemote();if(R.remote){toast('Bağlantı koptu, yeniden deneniyor…');clearTimeout(R.rt);R.rt=setTimeout(rConnect,2000)}};
+  c.on('close',gone); c.on('error',gone);
+}
+function peerCommon(p){
+  p.on('disconnected',()=>{if(R.peer===p&&!p.destroyed)setTimeout(()=>{try{if(R.peer===p&&!p.destroyed)p.reconnect()}catch(e){}},1500)});
+}
+async function hostStart(){
+  if(R.role) rStop(true);
+  try{await loadPeer()}catch(e){toast('Bağlantı kütüphanesi yüklenemedi (internet?)');return}
+  R.role='host'; R.code=''; uiRemote();
+  const code=store.get('rcode',null)||newCode(),p=new Peer('handdj-'+code.toLowerCase(),peerOpts()); R.peer=p; peerCommon(p);
+  p.on('open',()=>{R.code=code;store.set('rcode',code);uiRemote()});
+  p.on('connection',c=>setupConn(c));
+  p.on('error',e=>{if(R.peer!==p)return;if(e.type==='unavailable-id'){store.set('rcode',null);hostStart()}else if(e.type!=='peer-unavailable')toast('Uzak bağlantı hatası: '+e.type)});
+}
+function rConnect(){ if(!R.remote||!R.peer||R.peer.destroyed||R.peer.disconnected) return; setupConn(R.peer.connect('handdj-'+R.code.toLowerCase(),{reliable:true,serialization:'binary'})) }
+async function remoteJoin(code){
+  code=(code||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(code.length<4){toast('PC\'deki kodu yaz');return}
+  if(R.role) rStop(true);
+  try{await loadPeer()}catch(e){toast('Bağlantı kütüphanesi yüklenemedi (internet?)');return}
+  decks.forEach(d=>d.pause());
+  R.role='remote'; R.code=code; store.set('rjoin',code); uiRemote();
+  const p=new Peer(peerOpts()); R.peer=p; peerCommon(p);
+  p.on('open',()=>rConnect());
+  p.on('error',e=>{if(R.peer!==p)return;if(e.type==='peer-unavailable'){toast(`${R.code} kodunda açık bir HandDJ yok. PC'de YAYIN açık mı?`);clearTimeout(R.rt);R.rt=setTimeout(rConnect,4000)}else toast('Uzak bağlantı hatası: '+e.type)});
+}
+function rStop(quiet){
+  const was=R.remote; clearTimeout(R.rt);
+  const p=R.peer; R.peer=null; R.role=null; R.conns=[]; R.code=''; R.files={};
+  try{p&&p.destroy()}catch(e){}
+  if(was){decks.forEach(d=>d.resetLocal());S.auto=null;uiAuto();R.ml=[0,0];if(ctx)route(S.mode)}
+  uiRemote(); if(!quiet) toast('Uzak bağlantı kapatıldı');
+}
+$('#rb').addEventListener('click',()=>{uiRemote();$('#rcode').value=R.remote?R.code:store.get('rjoin','')||'';$('#uzak').classList.add('show')});
+$('#rhost').addEventListener('click',()=>{if(!ctx){toast('Önce BAŞLA');return}hostStart()});
+$('#rjoin').addEventListener('click',()=>{if(!ctx){toast('Önce BAŞLA');return}$('#uzak').classList.remove('show');remoteJoin($('#rcode').value)});
+$('#rcode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#rjoin').click()});
+$('#rstop').addEventListener('click',()=>{rStop();$('#uzak').classList.remove('show')});
+uiRemote();
+
 /* ---------------- keyboard (PC) ---------------- */
 const KEYS={KeyQ:'A.cue',KeyW:'A.play',KeyE:'A.sync',KeyR:'A.loop',KeyA:'A.nd-',KeyS:'A.nd+',Digit1:'A.pfl',KeyU:'B.cue',KeyI:'B.play',KeyO:'B.sync',KeyP:'B.loop',KeyJ:'B.nd-',KeyK:'B.nd+',Digit2:'B.pfl',Space:'auto'};
-function ctlDown(id){const c=CTL[id];if(c&&c.down&&!c._on){c._on=true;c.el.classList.add('dn');c.down()}}
-function ctlUp(id){const c=CTL[id];if(c&&c._on){c._on=false;c.el.classList.remove('dn');if(c.up)c.up()}}
+function ctlDown(id){const c=CTL[id];if(c&&c.down&&!c._on){c._on=true;c.el.classList.add('dn');if(R.remote)R.send({t:'d',id});else c.down()}}
+function ctlUp(id){const c=CTL[id];if(c&&c._on){c._on=false;c.el.classList.remove('dn');if(R.remote)R.send({t:'u',id});else if(c.up)c.up()}}
 const anyOv=()=>$$('.ov.show').some(o=>o.id!=='rot');
 addEventListener('keydown',e=>{
   if(!ctx||anyOv()||e.ctrlKey||e.metaKey||e.altKey) return;
@@ -1118,15 +1290,16 @@ let last=performance.now(),mL=0,mR=0,clipT=0;
 function loop(t){
   requestAnimationFrame(loop);
   const dt=Math.min(0.1,(t-last)/1000); last=t;
-  if(S.auto){
+  if(S.auto&&S.auto.t0){
     const a=S.auto,k=clamp((t-a.t0)/a.dur,0,1),v=a.from+(a.to-a.from)*k;
     xfader.set(v,false); setXf(v); if(k>=1){S.auto=null;uiAuto()}
   }
   for(const d of decks) d.tick(t,dt);
-  const pl=peak(E.anL),pr=peak(E.anR),db=x=>clamp((20*Math.log10(x+1e-9)+42)/42,0,1);
-  mL=Math.max(db(pl),mL-dt*1.4); mR=Math.max(db(pr),mR-dt*1.4);
+  if(R.remote){mL=R.ml[0];mR=R.ml[1];if(R.clip)clipT=t}
+  else{const pl=peak(E.anL),pr=peak(E.anR),db=x=>clamp((20*Math.log10(x+1e-9)+42)/42,0,1);
+  mL=Math.max(db(pl),mL-dt*1.4); mR=Math.max(db(pr),mR-dt*1.4); if(Math.max(pl,pr)>0.98) clipT=t}
   $('#mL i').style.transform=`scaleX(${(1-mL).toFixed(3)})`; $('#mR i').style.transform=`scaleX(${(1-mR).toFixed(3)})`;
-  if(Math.max(pl,pr)>0.98) clipT=t; $('#clip').classList.toggle('on',t-clipT<700);
+  $('#clip').classList.toggle('on',t-clipT<700);
 }
 
 $('#go').addEventListener('click',()=>{
@@ -1143,7 +1316,7 @@ $('#go').addEventListener('click',()=>{
 });
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
-window.HDJ={CTL,MIDI,onMidi,decks,S,get ctx(){return ctx},route,analyze,makeDemo};
+window.HDJ={R,hostStart,remoteJoin,rStop,CTL,MIDI,onMidi,decks,S,get ctx(){return ctx},route,analyze,makeDemo};
 }
 </script>
 </body>
