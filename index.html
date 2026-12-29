@@ -22,8 +22,8 @@ body{position:fixed;inset:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* stage: fixed logical size, scaled to fit the screen */
-#wrap{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none}
-#box{position:relative;width:100%;height:100%;overflow:hidden}
+#wrap{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none;display:flex;align-items:stretch}
+#box{position:relative;flex:1;min-width:0;height:100%;overflow:hidden}
 #stage{position:absolute;left:50%;top:50%;width:820px;height:360px;transform:translate(-50%,-50%) scale(var(--s,1));display:grid;grid-template-columns:292px minmax(0,1fr) 292px;grid-template-rows:30px minmax(0,1fr);gap:6px;padding:6px}
 section,header{background:var(--pn);border:1px solid var(--ln);border-radius:7px}
 button{font:inherit;color:var(--tx);background:linear-gradient(#272c35,#1b1f26);border:1px solid #363d49;border-radius:5px;display:flex;align-items:center;justify-content:center;gap:4px;touch-action:none;cursor:pointer;padding:0;outline:none}
@@ -47,6 +47,8 @@ svg{display:block}
 .tb svg{width:13px;height:13px}
 #mode b{color:var(--amb);font-weight:700}
 #libb.on{color:var(--A);border-color:#26637d}
+#libb.open{background:var(--A);border-color:var(--A);color:#04131a}
+.deck.tdrop,.wz.tdrop{box-shadow:inset 0 0 0 2px var(--c),0 0 14px color-mix(in srgb,var(--c) 45%,transparent)!important}
 
 /* decks */
 .deck{padding:5px;display:grid;grid-template-rows:34px 86px 22px minmax(0,1fr);gap:5px;--c:var(--A)}
@@ -173,7 +175,7 @@ svg{display:block}
 #stage.tall .deck{grid-template-rows:34px 40px minmax(0,1fr)}
 #stage.tall .ct{grid-template-columns:48px minmax(0,1fr)}#stage.tall #deckB .ct{grid-template-columns:minmax(0,1fr) 48px}
 #stage.tall .rt{grid-template-rows:76px minmax(0,1fr)}
-#stage.tall .tr{grid-template-columns:86px 86px minmax(0,1fr)}#stage.tall #deckB .tr{grid-template-columns:minmax(0,1fr) 86px 86px}
+#stage.tall .tr{grid-template-columns:clamp(58px,21%,86px) clamp(58px,21%,86px) minmax(0,1fr)}#stage.tall #deckB .tr{grid-template-columns:minmax(0,1fr) clamp(58px,21%,86px) clamp(58px,21%,86px)}
 #stage.tall .big{font-size:20px}#stage.tall .big svg{width:28px;height:28px}
 #stage.tall .fx .kn{--ks:50px}
 [data-ctl].lsel{outline:2px dashed var(--amb)!important;outline-offset:1px}
@@ -190,106 +192,171 @@ body.learning [data-ctl].lmap{outline:1px solid var(--grn);outline-offset:1px}
 #toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:70;background:#000e;border:1px solid var(--ln);padding:8px 14px;border-radius:8px;font:500 13px/1.3 system-ui,sans-serif;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
 #toast.show{opacity:1}
 
-/* explorer & playlists */
-#lib{padding:10px}
-.lpnl{background:var(--pn);border:1px solid var(--ln);border-radius:10px;width:100%;max-width:1020px;height:min(92vh,680px);display:flex;flex-direction:column;overflow:hidden;position:relative;font:400 13px/1.3 system-ui,sans-serif;box-shadow:0 16px 48px #000b}
-.lpnl.drop::after{content:'Klasör veya müzik dosyalarını buraya bırak';position:absolute;inset:8px;z-index:20;display:flex;align-items:center;justify-content:center;background:#09141cd9;border:2px dashed var(--A);border-radius:8px;color:#fff;font:700 20px/1.2 var(--f);letter-spacing:.5px;pointer-events:none}
-.lhd{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--pn2);border-bottom:1px solid var(--ln);flex:none;flex-wrap:nowrap}
-.lhd h2{font:700 20px/1 var(--f);letter-spacing:.5px;white-space:nowrap}
+/* explorer & playlists (docked left column) */
+#lib{display:none;flex:none;position:relative;height:100%;z-index:25;background:var(--pn);border-right:1px solid var(--ln)}
+#lib.show{display:flex;width:var(--lw,336px);min-width:240px;max-width:58vw}
+.lpnl{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;overflow:hidden;position:relative;font:400 13px/1.3 system-ui,sans-serif}
+.lpnl.drop::after{content:'Klasör veya müzik dosyalarını buraya bırak';position:absolute;inset:8px;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;background:#09141ce6;border:2px dashed var(--A);border-radius:8px;color:#fff;font:700 18px/1.25 var(--f);letter-spacing:.5px;pointer-events:none}
+#lres{position:absolute;top:0;right:-3px;bottom:0;width:6px;cursor:col-resize;z-index:30;touch-action:none}
+#lres::after{content:'';position:absolute;top:0;bottom:0;left:2px;width:2px;background:transparent;transition:background .15s}
+#lres:hover::after,#lres.on::after{background:var(--A)}
+.lhd{display:flex;align-items:center;gap:5px;padding:6px 7px;background:var(--pn2);border-bottom:1px solid var(--ln);flex:none}
+.lhd h2{font:700 14.5px/1 var(--f);letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#lib.wide .lhd h2{font-size:18px}
 .lhd h2 b{color:var(--A)}
-.ldecks{display:flex;gap:6px;flex:1;min-width:0;overflow:hidden}
-.ldc{display:flex;align-items:center;gap:5px;flex:1;min-width:0;background:#0d1015;border:1px solid #262c36;border-radius:5px;padding:3px 7px;font:600 11.5px/1.1 system-ui,sans-serif}
-.ldc i{font:700 12px/1 var(--f);font-style:normal;flex:none}
-.ldc.da i{color:var(--A)}.ldc.db i{color:var(--B)}
-.ldc.on{border-color:var(--grn)}
-.ldc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d6dbe2;min-width:0;flex:1}
-.ldc em{font:700 11px/1 var(--f);font-style:normal;color:var(--dim);flex:none;font-variant-numeric:tabular-nums}
-.lacts{display:flex;align-items:center;gap:5px;flex:none;margin-left:auto}
-.lbtn{height:28px;padding:0 10px;font:700 12px/1 var(--f);letter-spacing:.4px;touch-action:manipulation;white-space:nowrap}
-.lbtn svg{width:14px;height:14px}
+.lacts{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
+.lbtn{height:25px;padding:0 7px;font:700 10.5px/1 var(--f);letter-spacing:.3px;touch-action:manipulation;white-space:nowrap}
+.lbtn svg{width:13px;height:13px}
 .lbtn.pri{border-color:#26637d;color:var(--A)}
 .lbtn.amb{border-color:#6b4e16;color:var(--amb)}
 .lbtn.dan{border-color:#6e242a;color:var(--red)}
-.lclose{width:30px;height:28px;font:700 15px/1 system-ui;touch-action:manipulation}
-.lbody{display:grid;grid-template-columns:230px minmax(0,1fr);flex:1;min-height:0}
-.lside{background:#0f1217;border-right:1px solid var(--ln);overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:2px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-.lsec{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 4px;font:700 11px/1 var(--f);letter-spacing:.7px;color:var(--dim)}
-.lsec button{height:20px;padding:0 7px;font:700 11px/1 var(--f);color:var(--A);touch-action:manipulation}
-.litem{display:flex;align-items:center;gap:4px;min-height:29px;padding:2px 6px;border-radius:5px;cursor:pointer;color:#cbd1da;font:500 12.5px/1.2 system-ui,sans-serif;touch-action:manipulation}
+.lclose{width:25px;height:25px;font:700 12px/1 var(--f);color:var(--dim);touch-action:manipulation}
+.lclose:hover{color:#fff;border-color:var(--A)}
+.ltabs{display:none;grid-template-columns:1fr 1fr;gap:4px;padding:4px 6px;background:#101319;border-bottom:1px solid var(--ln);flex:none}
+.ltabs button{height:24px;font:700 11.5px/1 var(--f);color:var(--dim);touch-action:manipulation}
+.ltabs button.on{border-color:var(--A);background:#152834;color:#fff}
+.ltabs em{font-style:normal;color:var(--A);margin-left:3px}
+.lbody{display:flex;flex-direction:column;flex:1;min-height:0}
+.lside{flex:0 0 auto;max-height:42%;min-height:110px;background:#0f1217;border-bottom:1px solid var(--ln);overflow-y:auto;padding:5px 6px;display:flex;flex-direction:column;gap:2px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#lib.wide .lbody{display:grid;grid-template-columns:205px minmax(0,1fr)}
+#lib.wide .lside{max-height:none;min-height:0;border-bottom:0;border-right:1px solid var(--ln)}
+.lsec{display:flex;align-items:center;justify-content:space-between;padding:7px 4px 3px;font:700 10.5px/1 var(--f);letter-spacing:.7px;color:var(--dim)}
+.lsec button{height:19px;padding:0 6px;font:700 10.5px/1 var(--f);color:var(--A);touch-action:manipulation}
+.litem{display:flex;align-items:center;gap:4px;min-height:27px;padding:2px 5px;border-radius:5px;cursor:pointer;color:#cbd1da;font:500 12px/1.2 system-ui,sans-serif;touch-action:manipulation}
 .litem:hover{background:#1b2029}
 .litem.on{background:#192c38;color:#fff;box-shadow:inset 2px 0 0 var(--A)}
 .litem.pl.on{background:#2d2213;box-shadow:inset 2px 0 0 var(--B)}
-.litem .car{width:15px;height:20px;display:flex;align-items:center;justify-content:center;color:var(--dim);flex:none;font-size:10px}
-.litem .ic{flex:none;width:14px;height:14px;color:var(--dim)}
+.litem .car{width:14px;height:18px;display:flex;align-items:center;justify-content:center;color:var(--dim);flex:none;font-size:10px}
+.litem .ic{flex:none;width:13px;height:13px;color:var(--dim)}
 .litem.on .ic{color:var(--A)}.litem.pl.on .ic{color:var(--B)}
 .litem .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.litem .cnt{font:700 11px/1 var(--f);color:var(--dim);background:#1b2028;padding:2px 5px;border-radius:4px;flex:none;font-variant-numeric:tabular-nums}
-.litem .sm{width:20px;height:20px;border:0;background:transparent;color:var(--dim);font-size:12px;border-radius:3px;flex:none}
+.litem .cnt{font:700 10.5px/1 var(--f);color:var(--dim);background:#1b2028;padding:2px 5px;border-radius:4px;flex:none;font-variant-numeric:tabular-nums}
+.litem .sm{width:19px;height:19px;border:0;background:transparent;color:var(--dim);font-size:11px;border-radius:3px;flex:none}
 .litem .sm:hover{background:#2b323e;color:#fff}
 .litem.lk .nm{color:var(--amb)}
 .lform{display:none;gap:4px;padding:4px 2px}
 .lform.show{display:flex}
-.lform input,.lbar input,.lbar select{background:#090b0e;color:#fff;border:1px solid #343c48;border-radius:5px;padding:0 8px;height:28px;font:500 12.5px/1 system-ui,sans-serif;outline:none;-webkit-user-select:text;user-select:text}
+.lform input,.lbar input,.lbar select{background:#090b0e;color:#fff;border:1px solid #343c48;border-radius:5px;padding:0 7px;height:26px;font:500 12px/1 system-ui,sans-serif;outline:none;-webkit-user-select:text;user-select:text}
 .lform input:focus,.lbar input:focus,.lbar select:focus{border-color:var(--A)}
-.lform input{flex:1;min-width:0;height:26px;font-size:12px}
-.lform button{height:26px;padding:0 8px;font:700 11.5px/1 var(--f);color:var(--grn);flex:none}
-.lmain{display:flex;flex-direction:column;min-width:0;min-height:0;background:#0b0d11}
-.lbar{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#12151b;border-bottom:1px solid #222731;flex:none;flex-wrap:wrap}
-.lbar .title{font:700 15px/1.1 var(--f);color:#fff;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lbar .meta{font:600 11.5px/1 var(--f);color:var(--dim)}
-.lbar input{flex:1;min-width:120px}
-.lbar select{padding:0 6px;font:600 12px/1 var(--f);cursor:pointer}
-.lperm{display:none;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:#272011;border-bottom:1px solid #594418;color:#f3d286;font-size:12.5px;flex:none}
+.lform input{flex:1;min-width:0;height:25px;font-size:12px}
+.lform button{height:25px;padding:0 8px;font:700 11px/1 var(--f);color:var(--grn);flex:none}
+.lmain{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;background:#0b0d11}
+.lbar{display:flex;flex-direction:column;gap:5px;padding:6px 7px;background:#12151b;border-bottom:1px solid #222731;flex:none}
+.lbar-r{display:flex;align-items:center;gap:5px;min-width:0}
+.lbar .title{font:700 14px/1.1 var(--f);color:#fff;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbar .meta{font:600 11px/1 var(--f);color:var(--dim);flex:none}
+.lbar .sp2{flex:1}
+.lbar input{flex:1;min-width:0}
+.lbar select{padding:0 5px;font:600 11.5px/1 var(--f);cursor:pointer;flex:none}
+.lperm{display:none;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;background:#272011;border-bottom:1px solid #594418;color:#f3d286;font-size:11.5px;flex:none}
 .lperm.show{display:flex}
-.llist{flex:1;overflow-y:auto;padding:4px 6px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-.lempty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:100%;text-align:center;color:var(--dim);padding:18px}
-.lempty p{max-width:34em;font-size:13px;line-height:1.45}
-.lempty .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:5px 7px;border-bottom:1px solid #171b22;border-radius:4px}
+.llist{flex:1;overflow-y:auto;padding:4px 5px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.lempty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;text-align:center;color:var(--dim);padding:14px}
+.lempty p{max-width:28em;font-size:12px;line-height:1.45}
+.lempty .tip{font-size:11px;color:#8e99a8;background:#13171f;border:1px solid #222936;border-radius:6px;padding:6px 8px;max-width:28em;line-height:1.4}
+.lempty .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px;padding:5px 6px;border-bottom:1px solid #171b22;border-radius:4px}
+.lrow[draggable=true]{cursor:grab}
 .lrow:hover{background:#151922}
 .lrow.miss{opacity:.48}
 .lrow .tn{min-width:0}
-.lrow .t1{font:600 13px/1.2 system-ui,sans-serif;color:#eef1f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
-.lrow .t2{font:500 11px/1.2 system-ui,sans-serif;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;display:flex;align-items:center;gap:6px}
-.lrow .ext{font:700 10px/1 var(--f);color:#9aa4b4;background:#1d222b;padding:1px 4px;border-radius:3px;flex:none}
-.lrow .tag{font:700 10px/1 var(--f);padding:1px 4px;border-radius:3px;flex:none}
+.lrow .t1{font:600 12.5px/1.2 system-ui,sans-serif;color:#eef1f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+.lrow .t2{font:500 10.5px/1.2 system-ui,sans-serif;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;display:flex;align-items:center;gap:5px}
+.lrow .ext{font:700 9.5px/1 var(--f);color:#9aa4b4;background:#1d222b;padding:1px 4px;border-radius:3px;flex:none}
+.lrow .tag{font:700 9.5px/1 var(--f);padding:1px 4px;border-radius:3px;flex:none}
 .lrow .tag.ta{background:#113646;color:var(--A)}.lrow .tag.tb{background:#45270b;color:var(--B)}.lrow .tag.tm{background:#3a2b10;color:var(--amb)}
-.lrow .tmeta{font:700 12px/1 var(--f);color:var(--dim);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.lrow .tmeta b{color:#cfd5de;margin-left:5px}
-.lrow .ta2{display:flex;align-items:center;gap:4px;flex:none}
-.lrow .ab{width:28px;height:26px;font:700 13px/1 var(--f);touch-action:manipulation}
+.lrow .tmeta{font:700 10.5px/1 var(--f);color:#aab3c2;flex:none;font-variant-numeric:tabular-nums}
+.lrow .ta2{display:flex;align-items:center;gap:3px;flex:none}
+.lrow .ab{width:25px;height:24px;font:700 12px/1 var(--f);touch-action:manipulation}
 .lrow .ab.da{color:var(--A);border-color:#23576e}.lrow .ab.da:hover,.lrow .ab.da.cur{background:var(--A);color:#04131a;border-color:var(--A)}
 .lrow .ab.db{color:var(--B);border-color:#6e4018}.lrow .ab.db:hover,.lrow .ab.db.cur{background:var(--B);color:#1a0c00;border-color:var(--B)}
-.lrow .ab.plb{width:26px;color:#cfd5de;font-size:14px}
-.lrow .ab.mv{width:22px;color:var(--dim);font-size:11px}
-.lrow .ab.rm{width:24px;color:#b87075;font-size:12px}
-.lmore{width:100%;height:32px;margin:6px 0;font:700 12.5px/1 var(--f);color:var(--A);touch-action:manipulation}
+.lrow .ab.plb{width:23px;color:#cfd5de;font-size:13px}
+.lrow .ab.mv{width:20px;color:var(--dim);font-size:10px}
+.lrow .ab.rm{width:21px;color:#b87075;font-size:11px}
+.lmore{width:100%;height:30px;margin:5px 0;font:700 12px/1 var(--f);color:var(--A);touch-action:manipulation}
 #plpop{position:fixed;z-index:65;display:none;min-width:190px;max-width:250px;max-height:260px;overflow-y:auto;background:#191e27;border:1px solid #414a59;border-radius:8px;padding:5px;box-shadow:0 10px 30px #000c;touch-action:pan-y}
 #plpop.show{display:flex;flex-direction:column;gap:3px}
 #plpop .ph{font:700 11px/1 var(--f);color:var(--dim);padding:3px 6px;letter-spacing:.5px}
 #plpop button{justify-content:flex-start;padding:6px 8px;font:500 12.5px/1.2 system-ui,sans-serif;text-align:left;background:#12161d;border-color:#28303d;touch-action:manipulation}
 #plpop button.in{border-color:var(--grn);color:var(--grn)}
 #plpop button.newp{color:var(--amb);border-style:dashed}
-@media (max-height:460px),(max-width:740px){
-  #lib{padding:4px}
-  .lpnl{height:96vh;border-radius:7px}
-  .lhd{padding:5px 7px;gap:5px}
-  .lhd h2{font-size:16px}
-  .ldecks{display:none}
-  .lbody{grid-template-columns:175px minmax(0,1fr)}
-  .lbtn{height:25px;padding:0 7px;font-size:11px}
-  .lclose{height:25px;width:26px}
-  .lbar{padding:4px 6px;gap:4px}
-  .lbar input,.lbar select{height:25px;font-size:12px}
-  .lrow{padding:4px 5px;gap:5px}
-  .lrow .ab{height:24px;width:26px}
+@media (max-height:460px){
+  #lib.show{width:clamp(235px,35vw,310px)!important;min-width:220px}
+  #lres{display:none}
+  .lhd{padding:4px 6px;gap:4px}
+  .lhd h2{font-size:13px}
+  .lbtn{height:23px;padding:0 5px;font-size:10px}
+  .lclose{height:23px;width:24px}
+  .ltabs{display:grid}
+  .lbody{display:flex!important;flex-direction:column}
+  .lside{max-height:none;min-height:0;flex:1;border-bottom:0;border-right:0}
+  #lib[data-tab="tree"] .lmain{display:none}
+  #lib[data-tab="list"] .lside{display:none}
+  .lbar{padding:4px 5px;gap:4px}
+  .lbar input,.lbar select{height:24px;font-size:11.5px}
 }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><radialGradient id="kg" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#4b5360"/><stop offset="1" stop-color="#1d2128"/></radialGradient></defs></svg>
 
-<div id="wrap"><div id="box"><div id="stage">
+<div id="wrap">
+<aside id="lib" data-tab="tree" aria-label="Kütüphane">
+  <div class="lpnl" id="lpnl">
+    <div class="lhd">
+      <h2>KÜTÜP<b>HANE</b></h2>
+      <div class="lacts">
+        <button class="lbtn pri" id="laddDir" title="Klasör ekle">+ KLASÖR</button>
+        <button class="lbtn" id="laddFiles" title="Dosya ekle">+ DOSYA</button>
+        <button class="lclose" id="lcol" title="Kütüphaneyi gizle (L)" aria-label="Kütüphaneyi gizle">◀</button>
+      </div>
+    </div>
+    <div class="ltabs" id="ltabs">
+      <button class="on" data-tab="tree">Klasör / PL</button>
+      <button data-tab="list">Şarkılar <em id="ltcnt">0</em></button>
+    </div>
+    <div class="lbody">
+      <div class="lside" id="lside">
+        <div id="lall"></div>
+        <div class="lsec"><span>KLASÖRLER</span><button id="lsDir">+ Ekle</button></div>
+        <div id="ldirs"></div>
+        <div class="lsec"><span>PLAYLİSTLER</span><button id="lsPl">+ Yeni</button></div>
+        <form class="lform" id="plform"><input id="plnew" maxlength="48" placeholder="Playlist adı…" autocomplete="off"><button type="submit">EKLE</button></form>
+        <div id="lpls"></div>
+      </div>
+      <div class="lmain">
+        <div class="lbar" id="lbar">
+          <div class="lbar-r">
+            <span class="title" id="ltitle">Tüm Şarkılar</span>
+            <span class="meta" id="lmeta"></span>
+            <span class="sp2"></span>
+            <button class="lbtn amb" id="laddAllPl" title="Listelenen şarkıları playliste ekle">+ PL</button>
+            <button class="lbtn" id="lplRen" style="display:none">ADLANDIR</button>
+            <button class="lbtn dan" id="lplDel" style="display:none">SİL</button>
+          </div>
+          <div class="lbar-r">
+            <input id="libq" type="search" placeholder="Şarkı, klasör, format ara…" autocomplete="off" spellcheck="false">
+            <select id="libsort" aria-label="Sırala">
+              <option value="name">Ad (A–Z)</option>
+              <option value="nameD">Ad (Z–A)</option>
+              <option value="dir">Klasör</option>
+              <option value="bpm">BPM</option>
+              <option value="ext">Format</option>
+            </select>
+          </div>
+        </div>
+        <form class="lform" id="renform" style="padding:5px 7px;background:#161a22;border-bottom:1px solid #222731"><input id="renin" maxlength="48" placeholder="Yeni playlist adı…" autocomplete="off"><button type="submit">KAYDET</button><button type="button" id="rencan" style="color:var(--dim)">İPTAL</button></form>
+        <div class="lperm" id="lperm">
+          <span>Kayıtlı klasörler için izin gerekiyor.</span>
+          <button class="lbtn amb" id="lunlock">İZİN VER</button>
+        </div>
+        <div class="llist" id="llist"></div>
+      </div>
+    </div>
+  </div>
+  <div id="lres" title="Genişliği ayarla"></div>
+</aside>
+<div id="box"><div id="stage">
   <header id="top">
     <div class="logo">Hand<b>D</b><i>J</i></div>
     <div class="mm"><span>MASTER</span><div class="bar" id="mL"><i></i></div><div class="bar" id="mR"><i></i></div><div id="clip" style="grid-column:3;grid-row:1/3"></div></div>
@@ -381,7 +448,7 @@ body.learning [data-ctl].lmap{outline:1px solid var(--grn);outline-offset:1px}
     <li><b>← →</b> crossfader, <b>Boşluk</b> AUTO FADE, <b>L</b> Kütüphane aç/kapa, <b>Esc</b> pencereleri kapat.</li>
   </ul>
   <h3>Kütüphane ve playlistler</h3>
-  <p>Üstteki <b>KÜTÜPHANE</b> düğmesi (ya da <b>L</b> tuşu) uygulama içi dosya tarayıcısını açar. <b>+ KLASÖR</b> ile bilgisayardaki bir müzik klasörünü alt klasörleriyle birlikte ekleyebilir (Chrome/Edge'de tarayıcı hafızasında kalır), <b>+ DOSYA</b> ile tekil şarkılar ekleyebilir ya da klasör/dosyaları doğrudan pencerenin üstüne sürükleyip bırakabilirsin. Her şarkının yanındaki <b>A</b> / <b>B</b> düğmeleri ilgili decke yükler, <b>+</b> düğmesi playlistlere ekler.</p>
+  <p>Üstteki <b>KÜTÜPHANE</b> düğmesi (ya da <b>L</b> tuşu) sol kenarda açılıp kapanabilen dosya tarayıcısını açar; mikser sağa sığarak canlı kalır. Panelin sağ kenarından sürükleyip genişletebilir, <b>◀</b> düğmesiyle tam ekrana dönebilirsin. <b>+ KLASÖR</b> ile bilgisayardaki müzik klasörlerini alt klasörleriyle birlikte ekleyebilir (Chrome/Edge'de tarayıcı hafızasında kalır), şarkıları <b>A / B</b> düğmeleriyle ya da doğrudan deckin üstüne sürükleyerek yükleyebilir, <b>+</b> düğmesiyle playlistler oluşturabilirsin. <i>Not: Windows'ta "Klasör Seç" penceresi yalnızca klasörleri gösterir, içindeki MP3/WAV dosyaları görünmese de seçtiğinde tüm müzikler otomatik alınır.</i></p>
   <h3>Uzaktan kumanda</h3>
   <p>Üstteki <b>UZAK</b> düğmesi: PC'de <b>YAYIN</b> bir kod verir, telefonda o kodu yazıp <b>KUMANDA</b>'ya basınca telefon PC'deki HandDJ'in kumandası olur. Telefondan yüklenen şarkılar PC'ye gönderilir.</p>
   <h3>MIDI controller</h3>
@@ -411,54 +478,6 @@ body.learning [data-ctl].lmap{outline:1px solid var(--grn);outline-offset:1px}
     <button id="rstop"><b>KAPAT</b><span>Uzak bağlantıyı kapat.</span></button>
   </div>
   <p class="note">İki cihazda da bu linki aç ve BAŞLA'ya bas. PC'de YAYIN'a bas, çıkan kodu telefonda yazıp KUMANDA'ya bas. Ses PC'den çıkar; telefon PC'deki deckleri gösterir ve kontrol eder. Telefonda LOAD ile seçilen şarkı PC'ye gönderilip oradaki decke yüklenir. En iyi iki cihaz aynı Wi-Fi'dayken çalışır. Eşleştirme için ücretsiz PeerJS sunucusu kullanılır; ses, komutlar ve dosyalar doğrudan iki cihaz arasında gider.</p>
-</div></div>
-
-<div class="ov" id="lib"><div class="lpnl" id="lpnl">
-  <div class="lhd">
-    <h2>KÜTÜP<b>HANE</b></h2>
-    <div class="ldecks">
-      <div class="ldc da" id="ldA"><i>A</i><span>Boş deck</span><em></em></div>
-      <div class="ldc db" id="ldB"><i>B</i><span>Boş deck</span><em></em></div>
-    </div>
-    <div class="lacts">
-      <button class="lbtn pri" id="laddDir">+ KLASÖR</button>
-      <button class="lbtn" id="laddFiles">+ DOSYA</button>
-      <button class="lclose" data-close aria-label="Kapat">✕</button>
-    </div>
-  </div>
-  <div class="lbody">
-    <aside class="lside" id="lside">
-      <div id="lall"></div>
-      <div class="lsec"><span>KLASÖRLER</span><button id="lsDir">+ Ekle</button></div>
-      <div id="ldirs"></div>
-      <div class="lsec"><span>PLAYLİSTLER</span><button id="lsPl">+ Yeni</button></div>
-      <form class="lform" id="plform"><input id="plnew" maxlength="48" placeholder="Playlist adı…" autocomplete="off"><button type="submit">EKLE</button></form>
-      <div id="lpls"></div>
-    </aside>
-    <div class="lmain">
-      <div class="lbar" id="lbar">
-        <span class="title" id="ltitle">Tüm Şarkılar</span>
-        <span class="meta" id="lmeta"></span>
-        <input id="libq" type="search" placeholder="Şarkı, klasör, format ara…" autocomplete="off" spellcheck="false">
-        <select id="libsort" aria-label="Sırala">
-          <option value="name">Ad (A–Z)</option>
-          <option value="nameD">Ad (Z–A)</option>
-          <option value="dir">Klasör</option>
-          <option value="bpm">BPM</option>
-          <option value="ext">Format</option>
-        </select>
-        <button class="lbtn amb" id="laddAllPl" title="Listelenen şarkıları playliste ekle">+ PL</button>
-        <button class="lbtn" id="lplRen" style="display:none">ADLANDIR</button>
-        <button class="lbtn dan" id="lplDel" style="display:none">SİL</button>
-      </div>
-      <form class="lform" id="renform" style="padding:5px 8px;background:#161a22;border-bottom:1px solid #222731"><input id="renin" maxlength="48" placeholder="Yeni playlist adı…" autocomplete="off"><button type="submit">KAYDET</button><button type="button" id="rencan" style="color:var(--dim)">İPTAL</button></form>
-      <div class="lperm" id="lperm">
-        <span>Kayıtlı klasörlere erişmek için tarayıcı izni gerekiyor.</span>
-        <button class="lbtn amb" id="lunlock">İZİN VER</button>
-      </div>
-      <div class="llist" id="llist"></div>
-    </div>
-  </div>
 </div></div>
 
 <div id="plpop"></div>
@@ -1207,7 +1226,7 @@ $('#mode').addEventListener('click',()=>{uiMode();$('#modes').classList.add('sho
 $$('#modes [data-m]').forEach(b=>b.addEventListener('click',()=>{if(R.remote){R.send({t:'mode',m:b.dataset.m});$('#modes').classList.remove('show');return}route(b.dataset.m);$('#modes').classList.remove('show');toast('Çıkış: '+MODES[S.mode])}));
 $('#help').addEventListener('click',()=>$('#hlp').classList.add('show'));
 $$('[data-close]').forEach(b=>b.addEventListener('click',()=>{b.closest('.ov').classList.remove('show');$('#plpop').classList.remove('show')}));
-$$('#modes,#hlp,#midi,#uzak,#lib').forEach(o=>o.addEventListener('click',e=>{if(e.target===o){o.classList.remove('show');$('#plpop').classList.remove('show')}}));
+$$('#modes,#hlp,#midi,#uzak').forEach(o=>o.addEventListener('click',e=>{if(e.target===o){o.classList.remove('show');$('#plpop').classList.remove('show')}}));
 
 $('#file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f&&S.load)(R.remote?sendFile(S.load,f):S.load.loadFile(f))});
 
@@ -1702,12 +1721,17 @@ async function loadLibTrack(di,t){
   }
 }
 function uiLibDecks(){
-  for(let i=0;i<2;i++){
-    const d=decks[i],el=$('#ld'+d.id); if(!el) continue;
-    el.classList.toggle('on',d.playing);
-    el.querySelector('span').textContent=d.name||'Boş deck';
-    el.querySelector('em').textContent=d.bpm?(d.bpm*(1+d.tempo)).toFixed(1)+' BPM':'';
-  }
+  if($('#lib').classList.contains('show')) renderList();
+}
+function setLibTab(tab){
+  $('#lib').dataset.tab=tab;
+  $$('#ltabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+}
+function setLibWidth(w){
+  w=clamp(Math.round(w),240,Math.min(620,Math.round(innerWidth*0.58)));
+  document.documentElement.style.setProperty('--lw',w+'px');
+  $('#lib').classList.toggle('wide',w>=500);
+  store.set('libw',w);
 }
 function getFiltered(){
   const q=normQ(LIB.q);
@@ -1792,6 +1816,7 @@ function renderList(){
   }
   $('#ltitle').textContent=title;
   $('#lmeta').textContent=`(${rows.length})`;
+  $('#ltcnt').textContent=rows.length;
   $('#libsort').style.display=isPl?'none':'';
   $('#laddAllPl').style.display=!isPl&&rows.length?'':'none';
   $('#lplRen').style.display=isPl?'':'none';
@@ -1802,8 +1827,8 @@ function renderList(){
     const msg=LIB.q?'Aramaya uygun şarkı bulunamadı.'
       :isPl?'Bu playlist boş. Klasörlerdeki şarkıların yanındaki + düğmesiyle şarkı ekleyebilirsin.'
       :LIB.roots.some(r=>r.locked)?'Kayıtlı klasörlerin içeriğini görmek için yukarıdaki İZİN VER düğmesine bas.'
-      :'Bilgisayarındaki müzik klasörünü ekle (MP3, WAV, FLAC, M4A, OGG…) ya da klasör/dosyaları bu pencereye sürükleyip bırak.';
-    const btns=!LIB.q&&!isPl?`<div class="row"><button class="lbtn pri" data-emp="dir">+ KLASÖR EKLE</button><button class="lbtn" data-emp="files">+ DOSYA EKLE</button></div>`:'';
+      :'Bilgisayarındaki müzik klasörünü ekle (MP3, WAV, FLAC, M4A, OGG…) ya da klasör/dosyaları buraya sürükleyip bırak.';
+    const btns=!LIB.q&&!isPl?`<div class="row"><button class="lbtn pri" data-emp="dir">+ KLASÖR EKLE</button><button class="lbtn" data-emp="files">+ DOSYA EKLE</button></div><div class="tip">Not: Windows "Klasör Seç" penceresinde klasör içindeki MP3/WAV dosyaları gizli görünür; klasörü seçtiğinde içindeki tüm müzikler otomatik alınır.</div>`:'';
     box.innerHTML=`<div class="lempty"><p>${msg}</p>${btns}</div>`;
     return;
   }
@@ -1812,15 +1837,15 @@ function renderList(){
   for(let i=0;i<lim;i++){
     const row=rows[i],miss=!row.tr,m=LIB.meta[row.key];
     const inA=kA&&kA===row.key,inB=kB&&kB===row.key;
-    const tags=(inA?'<span class="tag ta">DECK A</span>':'')+(inB?'<span class="tag tb">DECK B</span>':'')+(miss?'<span class="tag tm">Klasör kapalı</span>':'');
-    const meta=m?`${m.dur?fmtT(m.dur):''}${m.bpm?`<b>${m.bpm.toFixed(1)}</b>`:''}`:'';
+    const tags=(inA?'<span class="tag ta">A</span>':'')+(inB?'<span class="tag tb">B</span>':'')+(miss?'<span class="tag tm">Kapalı</span>':'');
+    const meta=m?`<span class="tmeta">${m.dur?fmtT(m.dur):''}${m.bpm?(m.dur?' · ':'')+m.bpm.toFixed(1):''}</span>`:'';
     const plActs=isPl?`<button class="ab mv" data-mv="-1" title="Yukarı">↑</button><button class="ab mv" data-mv="1" title="Aşağı">↓</button><button class="ab rm" data-rm="1" title="Playlistten çıkar">✕</button>`:`<button class="ab plb" data-plb="1" title="Playliste ekle">+</button>`;
-    h.push(`<div class="lrow${miss?' miss':''}" data-i="${i}"><div class="tn"><div class="t1">${esc(row.name)}${tags}</div><div class="t2">${row.ext?`<span class="ext">${esc(row.ext)}</span>`:''}<span>${esc(row.dir)}</span></div></div><div class="tmeta">${meta}</div><div class="ta2"><button class="ab da${inA?' cur':''}" data-ld="0" title="Deck A'ya yükle">A</button><button class="ab db${inB?' cur':''}" data-ld="1" title="Deck B'ye yükle">B</button>${plActs}</div></div>`);
+    h.push(`<div class="lrow${miss?' miss':''}" data-i="${i}"${row.tr?' draggable="true"':''}><div class="tn"><div class="t1" title="${esc(row.name)}">${esc(row.name)}${tags}</div><div class="t2">${row.ext?`<span class="ext">${esc(row.ext)}</span>`:''}${meta}<span title="${esc(row.dir)}">${esc(row.dir)}</span></div></div><div class="ta2"><button class="ab da${inA?' cur':''}" data-ld="0" title="Deck A'ya yükle">A</button><button class="ab db${inB?' cur':''}" data-ld="1" title="Deck B'ye yükle">B</button>${plActs}</div></div>`);
   }
   if(rows.length>lim) h.push(`<button class="lmore" id="lmore">Daha fazla göster (${rows.length-lim} şarkı kaldı)</button>`);
   box.innerHTML=h.join('');
 }
-function renderLib(){ uiLibDecks(); renderSidebar(); renderList(); }
+function renderLib(){ renderSidebar(); renderList(); }
 function closePlPop(){ $('#plpop').classList.remove('show'); LIB.pop=null; }
 function openPlPop(anchor,mode,payload){
   const pop=$('#plpop');
@@ -1844,20 +1869,53 @@ function openPlPop(anchor,mode,payload){
 }
 async function openLib(){
   if(!ctx){toast('Önce BAŞLA');return}
-  $('#lib').classList.add('show');
-  LIB.limit=200;
-  renderLib();
+  const el=$('#lib');
+  if(!el.classList.contains('show')){
+    setLibWidth(store.get('libw',336));
+    el.classList.add('show');
+    $('#libb').classList.add('open');
+    LIB.limit=200;
+    if(LIB.roots.some(r=>r.tracks.length)) setLibTab('list');
+    renderLib();
+    fit();
+  }
   await initLib();
   renderLib();
 }
+function closeLib(){
+  closePlPop();
+  const el=$('#lib');
+  if(!el.classList.contains('show')) return;
+  el.classList.remove('show');
+  $('#libb').classList.remove('open');
+  fit();
+}
+function toggleLib(){ $('#lib').classList.contains('show')?closeLib():openLib(); }
 
-$('#libb').addEventListener('click',openLib);
+$('#libb').addEventListener('click',toggleLib);
+$('#lcol').addEventListener('click',closeLib);
+$('#ltabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setLibTab(b.dataset.tab)});
 $('#laddDir').addEventListener('click',pickFolder);
 $('#lsDir').addEventListener('click',pickFolder);
 $('#laddFiles').addEventListener('click',()=>{const f=$('#filesin');f.value='';f.click()});
-$('#dirin').addEventListener('change',e=>{if(e.target.files&&e.target.files.length)addSessionFolder(e.target.files)});
-$('#filesin').addEventListener('change',e=>{if(e.target.files&&e.target.files.length)addLooseFiles(e.target.files)});
+$('#dirin').addEventListener('change',e=>{if(e.target.files&&e.target.files.length){addSessionFolder(e.target.files);setLibTab('list')}});
+$('#filesin').addEventListener('change',e=>{if(e.target.files&&e.target.files.length){addLooseFiles(e.target.files);setLibTab('list')}});
 $('#lunlock').addEventListener('click',unlockAllRoots);
+
+// drag-to-resize left Explorer column
+(()=>{
+  const res=$('#lres'); let id=null,sx=0,sw=336;
+  res.addEventListener('pointerdown',e=>{
+    e.preventDefault(); id=e.pointerId; try{res.setPointerCapture(id)}catch(_){}
+    sx=e.clientX; sw=$('#lib').getBoundingClientRect().width; res.classList.add('on');
+  });
+  res.addEventListener('pointermove',e=>{
+    if(e.pointerId!==id) return;
+    setLibWidth(sw+(e.clientX-sx)); fit();
+  });
+  const up=e=>{if(e.pointerId!==id)return;id=null;res.classList.remove('on');fit()};
+  res.addEventListener('pointerup',up); res.addEventListener('pointercancel',up);
+})();
 
 $('#lsPl').addEventListener('click',()=>{
   const f=$('#plform'); f.classList.toggle('show');
@@ -1869,7 +1927,7 @@ $('#plform').addEventListener('submit',e=>{
   if(!pl) return;
   $('#plform').classList.remove('show');
   LIB.sel={type:'pl',id:pl.id}; LIB.limit=200;
-  renderLib(); toast(`Playlist oluşturuldu: ${pl.name}`);
+  setLibTab('list'); renderLib(); toast(`Playlist oluşturuldu: ${pl.name}`);
 });
 $('#lplRen').addEventListener('click',()=>{
   const pl=LIB.playlists.find(x=>x.id===LIB.sel.id); if(!pl) return;
@@ -1911,13 +1969,13 @@ $('#lside').addEventListener('click',e=>{
   }
   const it=e.target.closest('.litem'); if(!it) return;
   LIB.limit=200;
-  if(it.dataset.act==='all'){LIB.sel={type:'all'};renderLib()}
+  if(it.dataset.act==='all'){LIB.sel={type:'all'};setLibTab('list');renderLib()}
   else if(it.dataset.act==='dir'){
     const r=LIB.roots.find(x=>x.id===it.dataset.r);
-    if(r&&r.locked&&it.dataset.p===''){unlockRoot(r).then(()=>{LIB.sel={type:'folder',rootId:r.id,path:''};renderLib()});return}
-    LIB.sel={type:'folder',rootId:it.dataset.r,path:it.dataset.p||''}; renderLib();
+    if(r&&r.locked&&it.dataset.p===''){unlockRoot(r).then(()=>{LIB.sel={type:'folder',rootId:r.id,path:''};setLibTab('list');renderLib()});return}
+    LIB.sel={type:'folder',rootId:it.dataset.r,path:it.dataset.p||''}; setLibTab('list'); renderLib();
   }else if(it.dataset.act==='pl'){
-    LIB.sel={type:'pl',id:it.dataset.pl}; renderLib();
+    LIB.sel={type:'pl',id:it.dataset.pl}; setLibTab('list'); renderLib();
   }
 });
 $('#llist').addEventListener('click',e=>{
@@ -1943,6 +2001,14 @@ $('#llist').addEventListener('click',e=>{
     return;
   }
 });
+$('#llist').addEventListener('dragstart',e=>{
+  const rowEl=e.target.closest('.lrow'); if(!rowEl) return;
+  const row=LIB.visible[+rowEl.dataset.i];
+  if(!row||!row.tr){e.preventDefault();return}
+  LIB.dragTrack=row.tr;
+  if(e.dataTransfer){e.dataTransfer.setData('text/plain',row.tr.name);e.dataTransfer.effectAllowed='copy'}
+});
+$('#llist').addEventListener('dragend',()=>{LIB.dragTrack=null;$$('.tdrop').forEach(el=>el.classList.remove('tdrop'))});
 $('#llist').addEventListener('dblclick',e=>{
   if(e.target.closest('button')) return;
   const rowEl=e.target.closest('.lrow'); if(!rowEl) return;
@@ -1989,10 +2055,10 @@ $('#plpop').addEventListener('click',e=>{
 document.addEventListener('click',e=>{if($('#plpop').classList.contains('show')&&!e.target.closest('#plpop'))closePlPop()});
 let dragCnt=0;
 const lpnl=$('#lpnl');
-lpnl.addEventListener('dragenter',e=>{e.preventDefault();dragCnt++;lpnl.classList.add('drop')});
-lpnl.addEventListener('dragover',e=>{e.preventDefault()});
-lpnl.addEventListener('dragleave',()=>{if(--dragCnt<=0){dragCnt=0;lpnl.classList.remove('drop')}});
-lpnl.addEventListener('drop',e=>{e.preventDefault();dragCnt=0;lpnl.classList.remove('drop');handleLibDrop(e)});
+lpnl.addEventListener('dragenter',e=>{if(LIB.dragTrack)return;e.preventDefault();dragCnt++;lpnl.classList.add('drop')});
+lpnl.addEventListener('dragover',e=>{if(LIB.dragTrack)return;e.preventDefault()});
+lpnl.addEventListener('dragleave',()=>{if(LIB.dragTrack)return;if(--dragCnt<=0){dragCnt=0;lpnl.classList.remove('drop')}});
+lpnl.addEventListener('drop',e=>{if(LIB.dragTrack)return;e.preventDefault();dragCnt=0;lpnl.classList.remove('drop');handleLibDrop(e)});
 
 /* ---------------- keyboard (PC) ---------------- */
 const KEYS={KeyQ:'A.cue',KeyW:'A.play',KeyE:'A.sync',KeyR:'A.loop',KeyA:'A.nd-',KeyS:'A.nd+',Digit1:'A.pfl',KeyU:'B.cue',KeyI:'B.play',KeyO:'B.sync',KeyP:'B.loop',KeyJ:'B.nd-',KeyK:'B.nd+',Digit2:'B.pfl',Space:'auto'};
@@ -2003,14 +2069,13 @@ addEventListener('keydown',e=>{
   const tag=e.target&&e.target.tagName,typing=tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT';
   if(e.code==='Escape'){
     if($('#plpop').classList.contains('show')){closePlPop();return}
-    const ov=$$('#modes,#hlp,#midi,#uzak,#lib').find(o=>o.classList.contains('show'));
+    const ov=$$('#modes,#hlp,#midi,#uzak').find(o=>o.classList.contains('show'));
     if(ov){ov.classList.remove('show');return}
-  }
-  if(e.code==='KeyL'&&ctx&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&$('#lib').classList.contains('show')){
-    e.preventDefault(); closePlPop(); $('#lib').classList.remove('show'); return;
+    if(typing){e.target.blur();return}
+    if($('#lib').classList.contains('show')){closeLib();return}
   }
   if(!ctx||anyOv()||typing||e.ctrlKey||e.metaKey||e.altKey) return;
-  if(e.code==='KeyL'){e.preventDefault();openLib();return}
+  if(e.code==='KeyL'){e.preventDefault();toggleLib();return}
   const id=KEYS[e.code];
   if(id){e.preventDefault();if(!e.repeat)ctlDown(id);return}
   if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();if(S.auto){S.auto=null;uiAuto()}xfader.set(S.xf+(e.code==='ArrowLeft'?-0.05:0.05),true)}
@@ -2132,7 +2197,7 @@ $('#go').addEventListener('click',()=>{
 });
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname)){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
-window.HDJ={R,hostStart,remoteJoin,rStop,CTL,MIDI,onMidi,decks,S,LIB,openLib,addSessionFolder,addLooseFiles,createPlaylist,get ctx(){return ctx},route,analyze,makeDemo};
+window.HDJ={R,hostStart,remoteJoin,rStop,CTL,MIDI,onMidi,decks,S,LIB,openLib,closeLib,toggleLib,setLibWidth,addSessionFolder,addLooseFiles,createPlaylist,get ctx(){return ctx},route,analyze,makeDemo};
 }
 </script>
 </body>
